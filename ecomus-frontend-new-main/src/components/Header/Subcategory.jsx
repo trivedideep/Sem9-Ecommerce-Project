@@ -47,7 +47,7 @@ const Subcategory = ({ value, issubcategory }) => {
               <div className="container">
                 <div className="row">
                   {value.subcategories.map((item, index) => (
-                    <div className="col-12 mega-box">
+                    <div key={item._id || index} className="col-12 mega-box">
                       <div className="link-section">
                         <div className="menu-title">
                           <h5

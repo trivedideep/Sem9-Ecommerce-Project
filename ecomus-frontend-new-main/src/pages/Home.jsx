@@ -250,7 +250,7 @@ const Home = () => {
               <div className="product-slide-5 product-m no-arrow">
                 <OwlCarousel className="owl-theme" style={{ width: '100%', height: '100%' }} {...options2}>
                   {featureitem.data.map((item) =>
-                    <Crouselitem item={item} />
+                    <Crouselitem key={item._id} item={item} />
                   )}
 
                 </OwlCarousel>

@@ -62,7 +62,7 @@ const Nav = ({ togglesidebar, closesidebar }) => {
                     <div className="brand-logo logo-sm-center">
                       <NavLink to="/home">
                         <img
-                          src="images/logo.png"
+                          src={`${process.env.PUBLIC_URL}/images/logo.png`}
                           className="img-fluid"
                           alt="logo"
                         />

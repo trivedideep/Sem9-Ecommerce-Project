@@ -26,7 +26,7 @@ router.patch('/:id', upload.fields([
   { name: 'product_image4', maxCount: 1 },
 ]), updateproduct)
 router.get('/out-of-stock', outOfStockList)
-router.get('/search/:name', searchitem)
+router.get('/search/:name?', searchitem)
 router.get('/product-by-category/:id', frontendproductlistbycategory)
 router.get('/product-detail/:id', checkuser, frontend_singleproduct)
 router.get('/:id', singleproduct)

@@ -624,7 +624,7 @@ function Productdetails() {
                         onClick={() => redirectfun("/wishlist")}
                       >
                         <img
-                          src="./images/mega-store/brand/heart.png"
+                          src={`${process.env.PUBLIC_URL}/images/mega-store/brand/heart.png`}
                           className="newwidthpro hellopooja"
                           alt="heart"
                         />
@@ -650,7 +650,7 @@ function Productdetails() {
                         }}
                       >
                         <img
-                          src="./images/mega-store/brand/shopping-cart.png"
+                          src={`${process.env.PUBLIC_URL}/images/mega-store/brand/shopping-cart.png`}
                           className="newwidthpro  hellopooja"
                           alt="cart"
                         />
@@ -698,7 +698,7 @@ function Productdetails() {
                       <div className="row">
                         <div className="col-md-3 col-3 superpadding3">
                           <div
-                            class="container-fluid px-lg-4 px-md-3 px-2"
+                            className="container-fluid px-lg-4 px-md-3 px-2"
                             style={{ paddingLeft: "0px", paddingRight: "0px" }}
                           >
                             <div
@@ -913,7 +913,7 @@ function Productdetails() {
                               <div className="size-box">
                                 <ul>
                                   {Data23.map((item, index) => (
-                                    <li style={{ height: 'auto', width: 'fit-content', padding: "3px 4px", background: "#059fe2", display: index === 0 && item.brand !== "" && item.brand !== undefined ? 'inline-block' : 'none' }}>
+                                    <li key={item._id || index} style={{ height: 'auto', width: 'fit-content', padding: "3px 4px", background: "#059fe2", display: index === 0 && item.brand !== "" && item.brand !== undefined ? 'inline-block' : 'none' }}>
                                       <button type="button" style={{ color: "#fff", background: "transparent", border: "none", padding: 0, cursor: "pointer" }}>
                                         {item.brand}
                                       </button>
@@ -932,7 +932,7 @@ function Productdetails() {
                               <div className="color-selector inline">
                                 <ul>
                                   {Data23.map((item, index) => (
-                                    <li >
+                                    <li key={item._id || index}>
                                       <div className="color-4" style={{ display: 'block', background: `${item.color}`, padding: showoption === index ? `19px 19px` : `15px 15px` }} onClick={() => { setshowoption(index) }} ></div>
                                     </li>
                                   ))}
@@ -970,7 +970,7 @@ function Productdetails() {
                               <div className="size-box">
                                 <ul>
                                   {Data23.map((item, index) => (
-                                    <li style={{ background: showoption === index ? "#059fe2" : "#fff" }} >
+                                    <li key={item._id || index} style={{ background: showoption === index ? "#059fe2" : "#fff" }} >
                                       <button type="button" style={{ color: showoption === index ? "white" : "#333", background: "transparent", border: "none", padding: 0, cursor: "pointer" }} onClick={() => { setshowoption(index) }}>
                                         {item.size}
                                       </button>
@@ -991,7 +991,7 @@ function Productdetails() {
                               <div className="size-box">
                                 <ul>
                                   {Data23.map((item, index) => (
-                                    <li style={{ background: showoption === index ? "#059fe2" : "#fff", width: 'fit-content', display: 'inline-block ', padding: '0px 3px' }} >
+                                    <li key={item._id || index} style={{ background: showoption === index ? "#059fe2" : "#fff", width: 'fit-content', display: 'inline-block ', padding: '0px 3px' }} >
                                       <button type="button" style={{ color: showoption === index ? "white" : "#333", background: "transparent", border: "none", padding: 0, cursor: "pointer" }} onClick={() => { setshowoption(index) }}>
                                         {item.weightandtype}
                                       </button>

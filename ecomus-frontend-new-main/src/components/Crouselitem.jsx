@@ -10,7 +10,7 @@ const Crouselitem = ({item}) => {
                 <div className="product-imgbox">
                   <div className="product-front">
                     <div onClick={()=>{console.log("Dddddccccc")}} className={item._id}>
-                    <img src={`http://localhost:8000/uploads/images/${item.product_image1}`} onClick={()=>{nvg(`/productdetails/${item._id}`)}} alt="" />
+                    <img src={`${process.env.REACT_APP_API_IMAGE_URL}${item.product_image1}`} onClick={()=>{nvg(`/productdetails/${item._id}`)}} alt="" />
                     </div>
                   </div>
 
@@ -19,7 +19,7 @@ const Crouselitem = ({item}) => {
                 </div>
                 <div className="product-detail product-detail2" onClick={()=>{ nvg(`/productdetails/${item._id}`, console.log("ffffflllllllllll"))}}>
                  
-                  <a href="javascript:void(0)">
+                  <a href="#" onClick={(e) => e.preventDefault()}>
                     <h3 style={{fontWeight: 400,fontSize:'12px'}}>{item.product_name}</h3>
                   </a>
                   <h5 style={{fontSize:'12px',color:'black'}}>

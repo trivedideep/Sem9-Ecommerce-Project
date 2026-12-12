@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { gettoken, removeToken } from "../../Localstorage/Store";
 import Nav from "./Nav";
-import { useGetCartCountQuery , useGetCartProductQuery } from "../../store/api/cartapi";
+import { useGetCartCountQuery, useGetCartProductQuery } from "../../store/api/cartapi";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem } from "../../store/state/cart";
 import { useGetWishlistCountQuery } from "../../store/api/wishlistapi";
@@ -26,7 +26,7 @@ const Header = () => {
   let checktoken = null;
   try {
     const tk = gettoken();
-    checktoken = tk ??  null;
+    checktoken = tk ?? null;
   } catch (err) {
     // don't break the app if localStorage is malformed — keep behavior unchanged for logged-in users
     console.warn("gettoken() failed in Header — treating as not-logged-in:", err);
@@ -44,12 +44,12 @@ const Header = () => {
     setshowsidebar(false);
   };
   const { data: cartcount, isLoading, refetch } = useGetCartCountQuery();
-    const {  refetch: cartlistRefrsh } = useGetCartProductQuery()
+  const { refetch: cartlistRefrsh } = useGetCartProductQuery()
 
   const { data: wishlistcount, isLoading: wislistloading, refetch: wishlistrefetch } = useGetWishlistCountQuery()
 
   // Fetch user info only if user is logged in
-  const { data: userinfo, isLoading:  userinfoLoading, refetch: refetchUser } = useGetUserInfoQuery(undefined, {
+  const { data: userinfo, isLoading: userinfoLoading, refetch: refetchUser } = useGetUserInfoQuery(undefined, {
     skip: !checktoken, // Skip query if user is not logged in
     refetchOnFocus: true,
     refetchOnReconnect: true,
@@ -63,7 +63,7 @@ const Header = () => {
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (dropdownRef. current && !dropdownRef.current.contains(event.target)) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setShowDropdown(false);
       }
     };
@@ -74,7 +74,7 @@ const Header = () => {
     };
   }, []);
 
-  console.log("global state is here ", gobalvariable)
+
 
   const transfer = (productid, pname) => {
     // nvg(`/productdetails/${productid}`, {
@@ -86,8 +86,7 @@ const Header = () => {
     nvg(`/productdetails/${productid}`);
   }
 
-  const { data: searchapidata, isLoading: searchloading, refetch: refetchsearch, isError } = useGetProductBySearchQuery(serchvalue)
-  console.log("eeddeeeeeee", isError)
+  const { data: searchapidata, isLoading: searchloading, refetch: refetchsearch, isError } = useGetProductBySearchQuery(serchvalue, { skip: serchvalue === '' })
   const searchresult = async (value) => {
     // console.log("kdkdd",searchapidata)
     //     if(value == undefined || value == null || value == ''){     
@@ -102,7 +101,7 @@ const Header = () => {
 
 
   useEffect(() => {
-    if (isLoading === false && wislistloading === false && cartcount?. totalItems !== undefined && wishlistcount?.totalItems !== undefined) {
+    if (isLoading === false && wislistloading === false && cartcount?.totalItems !== undefined && wishlistcount?.totalItems !== undefined) {
       dispatch(addItem(cartcount.totalItems));
       dispatch(addwishlist(wishlistcount.totalItems));
     }
@@ -117,11 +116,11 @@ const Header = () => {
   useEffect(() => {
     refetch();
     cartlistRefrsh();
-  }, [gobalvariable. cart])
+  }, [gobalvariable.cart])
 
   const handleProfileClick = () => {
     if (checktoken) {
-      setShowDropdown(! showDropdown);
+      setShowDropdown(!showDropdown);
     } else {
       nvg('/login');
     }
@@ -186,7 +185,7 @@ const Header = () => {
                           letterSpacing: 0,
                         }}
                         value={serchvalue}
-                        onChange={(e) => { searchresult(e.target. value); setserchvalue(e.target. value); setshowrecords(true) }}
+                        onChange={(e) => { searchresult(e.target.value); setserchvalue(e.target.value); setshowrecords(true) }}
                         // onBlur={()=>{setshowrecords(false);searchresult([]);setserchvalue('')}}
                         placeholder="Search Product"
                       />
@@ -201,7 +200,7 @@ const Header = () => {
                         border: "none",
                       }}
                     >
-                      <span className="newfontsize" onClick={() => { setshowrecords(serchvalue !== '' ? ! showrecords : false) }}>
+                      <span className="newfontsize" onClick={() => { setshowrecords(serchvalue !== '' ? !showrecords : false) }}>
                         {" "}
                         <i
                           className="fa fa-search "
@@ -211,14 +210,14 @@ const Header = () => {
                     </div>
                   </div>
                   <ul className="serachlisting" style={{ display: 'flex', position: 'absolute', width: '100%', flexDirection: 'column', zIndex: 4, background: "#fff", maxHeight: '60vh', overflowY: 'auto', boxShadow: '0 6px 18px rgba(0,0,0,0.12)', border: '1px solid #e9ecef', borderTop: 'none', scrollbarWidth: 'thin' }} >
-                    {isError === false ? searchapidata?.results?.[0]?.product_name ?  searchapidata?.results. map((item, index) => (
+                    {isError === false ? searchapidata?.results?.[0]?.product_name ? searchapidata?.results.map((item, index) => (
                       <li key={item._id || index}>
-                        <div className="p-1 d-flex" style={{ gap: "10px", cursor: 'pointer' }} onClick={() => { transfer(item._id, item. title) }} >
+                        <div className="p-1 d-flex" style={{ gap: "10px", cursor: 'pointer' }} onClick={() => { transfer(item._id, item.title) }} >
                           <div className="imagecontain" style={{ width: '47%' }}>
                             <img src={`http://localhost:8000/uploads/images/${item.product_image1}`} style={{ width: '100%', height: '100%' }} className="img-fluid  " alt="product" />
                           </div>
                           <div className="cartinfo">
-                            <h6 style={{ fontSize: '12px', color: '#059fe2', fontWeight: '600', padding:  '3px 0px' }}>{item.product_name}</h6>
+                            <h6 style={{ fontSize: '12px', color: '#059fe2', fontWeight: '600', padding: '3px 0px' }}>{item.product_name}</h6>
                             <h6 style={{ fontSize: '12px', color: '#059fe2', padding: '3px 0px' }}>₹{item.selling_price}</h6>
                             <p style={{
                               fontSize: '11px', color: '#059fe2', display: "-webkit-box",
@@ -236,7 +235,7 @@ const Header = () => {
 
 
                       </div>
-                    </li> :  ''}
+                    </li> : ''}
                   </ul>
                 </div>
                 <div className="icon-block">
@@ -259,19 +258,19 @@ const Header = () => {
                           />
                           <span
                             className="mobilehide largesize"
-                            style={{ color:  "black", width: "13px" }}
+                            style={{ color: "black", width: "13px" }}
                           >
                             {checktoken ? (userinfo?.data?.first_name || "Account") : "Login"}
                           </span>
                         </div>
                       </div>
-                      
+
                       {/* Dropdown Menu */}
                       {checktoken && showDropdown && (
                         <div
                           style={{
                             position: 'absolute',
-                            top:  '100%',
+                            top: '100%',
                             right: 0,
                             backgroundColor: 'white',
                             border: '1px solid #e0e0e0',
@@ -279,7 +278,7 @@ const Header = () => {
                             boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
                             marginTop: '8px',
                             minWidth: '180px',
-                            zIndex:  1000,
+                            zIndex: 1000,
                             overflow: 'hidden'
                           }}
                         >
@@ -288,7 +287,7 @@ const Header = () => {
                             style={{
                               padding: '12px 20px',
                               cursor: 'pointer',
-                              display:  'flex',
+                              display: 'flex',
                               alignItems: 'center',
                               gap: '10px',
                               transition: 'background-color 0.2s',
@@ -311,10 +310,10 @@ const Header = () => {
                               transition: 'background-color 0.2s'
                             }}
                             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f5f5'}
-                            onMouseLeave={(e) => e.currentTarget. style.backgroundColor = 'white'}
+                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
                           >
                             <i className="fa fa-sign-out" style={{ color: '#059fe2', fontSize: '14px' }} />
-                            <span style={{ color: '#333', fontSize: '14px', fontWeight:  '500' }}>Logout</span>
+                            <span style={{ color: '#333', fontSize: '14px', fontWeight: '500' }}>Logout</span>
                           </div>
                         </div>
                       )}
@@ -439,7 +438,7 @@ const Header = () => {
 
 
       {/* menu start here  */}
-      {pagename === "/cart" || pagename === "/checkout" || pagename === "/pay" ?  "" : <Nav togglesidebar={showsidebar} closesidebar={closesidebar} />}
+      {pagename === "/cart" || pagename === "/checkout" || pagename === "/pay" ? "" : <Nav togglesidebar={showsidebar} closesidebar={closesidebar} />}
       {/* menu start here  */}
 
 
