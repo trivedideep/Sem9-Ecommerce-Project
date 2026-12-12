@@ -36,7 +36,8 @@ require("./Models/order");
 require("./Models/review");
 require("./Models/tax");
 const port = process.env.PORT || 8000;
-const database = process.env.database || "mongodb+srv://azy6049:as1816444@cluster0.hxfuyyu.mongodb.net/?retryWrites=true&w=majority";
+//const database = process.env.database || "mongodb+srv://azy6049:as1816444@cluster0.hxfuyyu.mongodb.net/?retryWrites=true&w=majority";
+const database = process.env.database || "mongodb://localhost:27017/Ecomas";
 mongoose.set('strictQuery', false);
 connectdb(database);
 
