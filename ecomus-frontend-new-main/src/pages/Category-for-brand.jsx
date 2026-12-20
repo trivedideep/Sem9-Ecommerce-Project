@@ -5,6 +5,7 @@ import axios from "axios";
 import MobileSubcategory from "../components/Header/MobileSubcategory ";
 import ReactPaginate from "react-paginate";
 import { useGetItemByBrandQuery } from "../store/api/brandapi";
+import { imageUrl } from "../config";
 const Categoryforbrand = () => {
   const { name } = useParams();
   const nvg = useNavigate();
@@ -448,7 +449,7 @@ const Categoryforbrand = () => {
                                           <img
                                             src={
                                               item.image
-                                                ? `${process.env.REACT_APP_API_IMAGE_URL}${item.image}`
+                                                ? imageUrl(item.image)
                                                 : "https://via.placeholder.com/300x300?text=No+Image"
                                             }
                                             className="img-fluid  "
@@ -687,7 +688,7 @@ const Categoryforbrand = () => {
                                     }}
                                   >
                                     <i
-                                      class="fa-solid fa-arrow-down-wide-short"
+                                                                            className="fa-solid fa-arrow-down-wide-short"
                                       style={{ color: "#4150b5" }}
                                       onClick={() => {
                                         setsortby(!sortby);

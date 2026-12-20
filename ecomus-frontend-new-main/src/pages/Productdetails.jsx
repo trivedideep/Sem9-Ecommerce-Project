@@ -18,6 +18,7 @@ import RatingStars from "../components/RatingStars";
 import { useDispatch, useSelector } from "react-redux";
 import { addwishlist } from "../store/state/wishlist";
 import { skipToken } from "@reduxjs/toolkit/query";
+import { API_BASE_URL, imageUrl } from "../config";
 
 const normalizeCategoryIdentifier = value => {
   if (value === undefined || value === null) {
@@ -63,9 +64,6 @@ const appendCategoryIdsToSet = (source, targetSet) => {
     targetSet.add(identifier);
   }
 };
-
-const ensureTrailingSlash = (value = "") => (value.endsWith("/") ? value : `${value}/`);
-const API_BASE_URL = ensureTrailingSlash(process.env.REACT_APP_API_URL || "http://localhost:8000/api/");
 
 const options5 = {
   items: 1,
@@ -706,10 +704,10 @@ function Productdetails() {
                               className="shirt"
                             >
                               <img
-                                src={`${process.env.REACT_APP_API_IMAGE_URL}${Data23?.[showoption]?.product_image1}`}
+                                src={imageUrl(Data23?.[showoption]?.product_image1)}
                                 onClick={() => {
                                   setviewimg(
-                                    `${process.env.REACT_APP_API_IMAGE_URL}${Data23?.[showoption]?.product_image1}`
+                                    imageUrl(Data23?.[showoption]?.product_image1)
                                   );
                                 }}
                                 alt={Data23?.[showoption]?.product_name || 'Product'}
@@ -789,7 +787,7 @@ function Productdetails() {
                                     isFluidWidth: true,
                                     src:
                                       viewimg == null
-                                        ? `${process.env.REACT_APP_API_IMAGE_URL}${Data23?.[showoption]?.product_image1}`
+                                        ? imageUrl(Data23?.[showoption]?.product_image1)
                                         : viewimg,
                                     width: 140,
                                     height: 600,
@@ -797,7 +795,7 @@ function Productdetails() {
                                   largeImage: {
                                     src:
                                       viewimg == null
-                                        ? `${process.env.REACT_APP_API_IMAGE_URL}${Data23?.[showoption]?.product_image1}`
+                                        ? imageUrl(Data23?.[showoption]?.product_image1)
                                         : viewimg,
                                     width: 836,
                                     height: 1100,
@@ -1342,7 +1340,7 @@ function Productdetails() {
                 : recommendedProducts.length > 0
                   ? recommendedProducts.map(recProduct => {
                     const imageSrc = recProduct?.product_image1
-                      ? `${process.env.REACT_APP_API_IMAGE_URL}${recProduct.product_image1}`
+                      ? imageUrl(recProduct.product_image1)
                       : fallbackRelatedImage;
                     const sellingPriceLabel = formatInr(recProduct?.selling_price);
                     const mrpPriceNumeric = Number(recProduct?.mrp_price);
@@ -1528,7 +1526,7 @@ function Productdetails() {
                 : relatedProducts.length > 0
                   ? relatedProducts.map(productItem => {
                     const productImage = productItem?.product_image1
-                      ? `${process.env.REACT_APP_API_IMAGE_URL}${productItem.product_image1}`
+                      ? imageUrl(productItem.product_image1)
                       : fallbackRelatedImage;
                     const sellingPriceLabel = formatInr(productItem?.selling_price);
                     const mrpPriceNumeric = Number(productItem?.mrp_price);

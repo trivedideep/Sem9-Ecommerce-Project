@@ -9,6 +9,7 @@ import {
   usePostUpdateCartMutation,
 } from "../store/api/cartapi";
 import { addItem } from "../store/state/cart";
+import { imageUrl } from "../config";
 
 const Cart = () => {
   const nvg = useNavigate();
@@ -219,10 +220,10 @@ const Cart = () => {
                               >
                                 <div style={{ padding: "10px" }}>
                                   <img
-                                    src={`http://localhost:8000/uploads/images/${item.product_id === null
+                                    src={imageUrl(item.product_id === null
                                       ? item.product_variant_id.product_image1
                                       : item.product_id.product_image1
-                                      }`}
+                                      )}
                                     width="120px"
                                     height="170px"
                                     alt="cart"
@@ -463,10 +464,10 @@ const Cart = () => {
                               }}
                             >
                               <img
-                                src={`http://localhost:8000/uploads/images/${item.product_id == null
+                                src={imageUrl(item.product_id == null
                                   ? item.product_variant_id.product_image1
                                   : item.product_id.product_image1
-                                  }`}
+                                  )}
                                 width="80px"
                                 height="80px"
                                 alt="cart"
@@ -640,7 +641,7 @@ const Cart = () => {
                                   lineHeight: "63px",
                                 }}
                               >
-                                <img src="/images/delete.png" alt={404} />
+                                <img src="/images/delete.png" alt="Delete" />
                               </a>
                             </td>
                           </tr>
@@ -834,7 +835,7 @@ const Cart = () => {
                           style={{ gap: 4 }}
                         >
                           <div className="containerimg">
-                            <img src="/images/carticon.png" alt={404} />
+                            <img src="/images/carticon.png" alt="Cart" />
                           </div>
                           <div>
                             <p

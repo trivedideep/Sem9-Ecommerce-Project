@@ -429,27 +429,27 @@ if(currentwdith < 730){
                     </h4>
 
                     <div className="">
-                      <div class="row details">
-                        <div class="col-lg-6">
-                          <div class="card">
-                            <div class="card-body">
-                              <h5 class="card-title" style={{fontSize:"15px"}}>
+                      <div className="row details">
+                        <div className="col-lg-6">
+                          <div className="card">
+                            <div className="card-body">
+                              <h5 className="card-title" style={{fontSize:"15px"}}>
                                 Andrew Clark{" "}
                                 <span className="hello">
-                                  <i class="fa-solid fa-ellipsis-vertical"></i>
+                                  <i className="fa-solid fa-ellipsis-vertical"></i>
                                 </span>
                               </h5>
 
-                              <div class="form-check">
+                              <div className="form-check">
                                 <input
-                                  class="form-check-input"
+                                                                    className="form-check-input"
                                   type="radio"
                                   checked
                                   name="flexRadioDefault"
                                   id="flexRadioDefault1"
                                 />
                                 <label
-                                  class="form-check-label"
+                                                                    className="form-check-label"
                                   for="flexRadioDefault1"
                                 >
                                   <h5 className="number">
@@ -467,25 +467,25 @@ if(currentwdith < 730){
                           </div>
                         </div>
 
-                        <div class="col-lg-6 py-4">
-                          <div class="card">
-                            <div class="card-body">
-                              <h5 class="card-title" style={{fontSize:"15px"}}>
+                        <div className="col-lg-6 py-4">
+                          <div className="card">
+                            <div className="card-body">
+                              <h5 className="card-title" style={{fontSize:"15px"}}>
                                 Johan Clark{" "}
                                 <span className="hello">
-                                  <i class="fa-solid fa-ellipsis-vertical"></i>
+                                  <i className="fa-solid fa-ellipsis-vertical"></i>
                                 </span>
                               </h5>
 
-                              <div class="form-check">
+                              <div className="form-check">
                                 <input
-                                  class="form-check-input"
+                                                                    className="form-check-input"
                                   type="radio"
                                   name="flexRadioDefault"
                                   id="flexRadioDefault1"
                                 />
                                 <label
-                                  class="form-check-label"
+                                                                    className="form-check-label"
                                   for="flexRadioDefault1"
                                 >
                                   <h5 className="number">
@@ -506,25 +506,25 @@ if(currentwdith < 730){
                       </div>
 
                       <div className="row details3  mt-3 mb-5">
-                        <div class="col-lg-6">
-                          <div class="card">
-                            <div class="card-body">
-                              <h5 class="card-title" style={{fontSize:"15px"}}>
+                        <div className="col-lg-6">
+                          <div className="card">
+                            <div className="card-body">
+                              <h5 className="card-title" style={{fontSize:"15px"}}>
                                 Johan Clark{" "}
                                 <span className="hello">
-                                  <i class="fa-solid fa-ellipsis-vertical"></i>
+                                  <i className="fa-solid fa-ellipsis-vertical"></i>
                                 </span>
                               </h5>
 
-                              <div class="form-check">
+                              <div className="form-check">
                                 <input
-                                  class="form-check-input"
+                                                                    className="form-check-input"
                                   type="radio"
                                   name="flexRadioDefault"
                                   id="flexRadioDefault1"
                                 />
                                 <label
-                                  class="form-check-label"
+                                                                    className="form-check-label"
                                   for="flexRadioDefault1"
                                 >
                                   <h5 className="number">
@@ -542,7 +542,7 @@ if(currentwdith < 730){
                           </div>
                         </div>
 
-                        <div class="col-lg-6">
+                        <div className="col-lg-6">
                         </div>
                       </div>
                     </div>
@@ -559,8 +559,8 @@ if(currentwdith < 730){
 
 
 {/* <div className='row Voucher'> */}
-<div class="table-responsive">
-  <table class="table">
+<div className="table-responsive">
+  <table className="table">
     <thead className='firstrow'>
       <tr>
         <th scope="col">Voucher No.</th>

@@ -1,5 +1,6 @@
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
+import { imageUrl } from '../config'
 
 const Crouselitem = ({item}) => {
     const nvg = useNavigate()
@@ -10,7 +11,7 @@ const Crouselitem = ({item}) => {
                 <div className="product-imgbox">
                   <div className="product-front">
                     <div onClick={()=>{console.log("Dddddccccc")}} className={item._id}>
-                    <img src={`${process.env.REACT_APP_API_IMAGE_URL}${item.product_image1}`} onClick={()=>{nvg(`/productdetails/${item._id}`)}} alt="" />
+                    <img src={imageUrl(item.product_image1)} onClick={()=>{nvg(`/productdetails/${item._id}`)}} alt="" />
                     </div>
                   </div>
 

@@ -5,7 +5,13 @@ const tokenstore = (value)=>{
 
 const gettoken = ()=>{
   let data = localStorage.getItem('ecomustoken')
-  return JSON.parse(data)
+  if (!data) return null;
+  try {
+    return JSON.parse(data);
+  } catch {
+    // Stored value isn't valid JSON — treat it as a raw token.
+    return data;
+  }
 }
 
  const removeToken = ()=>{

@@ -1,45 +1,46 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { createApi } from '@reduxjs/toolkit/query/react'
+import { createBaseQuery } from './baseQuery'
 export const cartApi = createApi({
   reducerPath: 'cartApi',
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:8000/api/", prepareHeaders: (headers, { getState }) => {
-    const token = localStorage.getItem('ecomustoken'); // Retrieve the token from local storage
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-    return headers;
-  },}),
+  tagTypes: ['Cart'],
+  baseQuery: createBaseQuery(),
   endpoints: (builder) => ({
     getCartProduct: builder.query({
       query: () => ({
         url: `cart/addtocartlist`,
         method:'GET'
-      })
+      }),
+      providesTags: ['Cart']
     }),
     getCartCount: builder.query({
       query: () => ({
         url: `cart/cartcount`,
         method:'GET'
-      })
+      }),
+      providesTags: ['Cart']
     }),
     postCartItem: builder.mutation({
         query: (data) => ({
           url: `cart`,
           method:'POST',
           body:data
-        })
+        }),
+        invalidatesTags: ['Cart']
       }),
     postUpdateCart: builder.mutation({
         query: (data) => ({
           url: `cart/updateqty`,
           method:'POST',
           body:data
-        })
+        }),
+        invalidatesTags: ['Cart']
       }),
     deleteCart: builder.mutation({
         query: (id) => ({
           url: `cart/${id}`,
           method:'DELETE'
-        })
+        }),
+        invalidatesTags: ['Cart']
       }),
   }),
 })

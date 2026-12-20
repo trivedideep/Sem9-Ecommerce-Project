@@ -26,26 +26,26 @@ export const Addresslist = () => {
                     </h4>
 
                     <div className="">
-                      <div class="row details">
-                        <div class="col-lg-5">
-                          <div class="card">
-                            <div class="card-body">
-                              <h5 class="card-title">
+                      <div className="row details">
+                        <div className="col-lg-5">
+                          <div className="card">
+                            <div className="card-body">
+                              <h5 className="card-title">
                                 Andrew Clark{" "}
                                 <span className="hello">
-                                  <i class="fa-solid fa-ellipsis-vertical"></i>
+                                  <i className="fa-solid fa-ellipsis-vertical"></i>
                                 </span>
                               </h5>
 
-                              <div class="form-check">
+                              <div className="form-check">
                                 <input
-                                  class="form-check-input"
+                                                                    className="form-check-input"
                                   type="radio"
                                   name="flexRadioDefault"
                                   id="flexRadioDefault1"
                                 />
                                 <label
-                                  class="form-check-label"
+                                                                    className="form-check-label"
                                   for="flexRadioDefault1"
                                 >
                                   <h5 className="number">
@@ -63,25 +63,25 @@ export const Addresslist = () => {
                           </div>
                         </div>
 
-                        <div class="col-lg-5 py-4">
-                          <div class="card">
-                            <div class="card-body">
-                              <h5 class="card-title">
+                        <div className="col-lg-5 py-4">
+                          <div className="card">
+                            <div className="card-body">
+                              <h5 className="card-title">
                                 Johan Clark{" "}
                                 <span className="hello">
-                                  <i class="fa-solid fa-ellipsis-vertical"></i>
+                                  <i className="fa-solid fa-ellipsis-vertical"></i>
                                 </span>
                               </h5>
 
-                              <div class="form-check">
+                              <div className="form-check">
                                 <input
-                                  class="form-check-input"
+                                                                    className="form-check-input"
                                   type="radio"
                                   name="flexRadioDefault"
                                   id="flexRadioDefault1"
                                 />
                                 <label
-                                  class="form-check-label"
+                                                                    className="form-check-label"
                                   for="flexRadioDefault1"
                                 >
                                   <h5 className="number">
@@ -113,25 +113,25 @@ export const Addresslist = () => {
                       </div>
 
                       <div className="row details3  mt-3 mb-5">
-                        <div class="col-lg-5">
-                          <div class="card">
-                            <div class="card-body">
-                              <h5 class="card-title">
+                        <div className="col-lg-5">
+                          <div className="card">
+                            <div className="card-body">
+                              <h5 className="card-title">
                                 Johan Clark{" "}
                                 <span className="hello">
-                                  <i class="fa-solid fa-ellipsis-vertical"></i>
+                                  <i className="fa-solid fa-ellipsis-vertical"></i>
                                 </span>
                               </h5>
 
-                              <div class="form-check">
+                              <div className="form-check">
                                 <input
-                                  class="form-check-input"
+                                                                    className="form-check-input"
                                   type="radio"
                                   name="flexRadioDefault"
                                   id="flexRadioDefault1"
                                 />
                                 <label
-                                  class="form-check-label"
+                                                                    className="form-check-label"
                                   for="flexRadioDefault1"
                                 >
                                   <h5 className="number">
@@ -149,7 +149,7 @@ export const Addresslist = () => {
                           </div>
                         </div>
 
-                        <div class="col-lg-5">
+                        <div className="col-lg-5">
                           {/* <div class="card">
                           <div class="card-body">
                             <h5 class="card-title">Special title treatment</h5>

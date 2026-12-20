@@ -24,7 +24,7 @@ const MobileSubcategory = ({ value, issubcategory }) => {
           <img
             src={value.image}
             style={{ width: "25px" }}
-            alt={404}
+            alt=""
             className="hideonlaptop"
           />{" "}
           &nbsp; <span className="largefont"> {value.name} </span>
@@ -42,7 +42,7 @@ const MobileSubcategory = ({ value, issubcategory }) => {
             <img
               src={value.image}
               style={{ width: "25px" }}
-              alt={404}
+              alt=""
               className="hideonlaptop"
             />{" "}
             &nbsp; <span className="largefont"> {value.name}</span>

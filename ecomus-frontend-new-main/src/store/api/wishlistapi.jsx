@@ -1,39 +1,39 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { createApi } from '@reduxjs/toolkit/query/react'
+import { createBaseQuery } from './baseQuery'
 export const wishlistApi = createApi({
   reducerPath: 'wishlistApi',
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:8000/api/", prepareHeaders: (headers, { getState }) => {
-    const token = localStorage.getItem('ecomustoken'); // Retrieve the token from local storage
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-    return headers;
-  },}),
+  tagTypes: ['Wishlist'],
+  baseQuery: createBaseQuery(),
   endpoints: (builder) => ({
     getWishlistProduct: builder.query({
       query: () => ({
         url: `wishlist/wishlistitem`,
         method:'GET'
-      })
+      }),
+      providesTags: ['Wishlist']
     }),
     getWishlistCount: builder.query({
       query: () => ({
         url: `wishlist/wishlistcount`,
         method:'GET'
-      })
+      }),
+      providesTags: ['Wishlist']
     }),
     postWishlistItem: builder.mutation({
         query: (data) => ({
           url: `wishlist`,
           method:'POST',
           body:data
-        })
+        }),
+        invalidatesTags: ['Wishlist']
       }),
     postDeleteWishlist: builder.mutation({
         query: (data) => ({
           url: `wishlist/removewishlist`,
           method:'POST',
           body:data
-        })
+        }),
+        invalidatesTags: ['Wishlist']
       }),
   }),
 })

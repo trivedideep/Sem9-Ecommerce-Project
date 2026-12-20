@@ -2,21 +2,20 @@ import React, { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { gettoken, removeToken } from "../../Localstorage/Store";
 import Nav from "./Nav";
-import { useGetCartCountQuery, useGetCartProductQuery } from "../../store/api/cartapi";
+                                                                                                                                                    import { useGetCartCountQuery } from "../../store/api/cartapi";
 import { useDispatch, useSelector } from "react-redux";
 import { addItem } from "../../store/state/cart";
 import { useGetWishlistCountQuery } from "../../store/api/wishlistapi";
 import { addwishlist } from "../../store/state/wishlist";
-import axios from "axios";
 import { useGetProductBySearchQuery } from "../../store/api/productapi";
 import { useGetUserInfoQuery } from "../../store/api/userapi";
+import { imageUrl } from "../../config";
 
 const Header = () => {
   const [showsidebar, setshowsidebar] = useState(false);
   const location = useLocation();
   const searchRef = useRef(null)
   const [serchvalue, setserchvalue] = useState('');
-  const [searchdata, setsearchdata] = useState([]);
   const [showrecords, setshowrecords] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
@@ -36,24 +35,27 @@ const Header = () => {
   const pagename = location.pathname
   const nvg = useNavigate();
   const dispatch = useDispatch();
-  const gobalvariable = useSelector(state => state);
+  // Subscribe only to the counters Header actually renders — subscribing to the
+  // whole store re-rendered the entire header on every unrelated state change.
+  const cartCount = useSelector((state) => state.cart);
+  const wishlistCount = useSelector((state) => state.wishlist);
   const redirectfun = (linkpage) => {
     nvg(linkpage);
   };
   const closesidebar = () => {
     setshowsidebar(false);
   };
-  const { data: cartcount, isLoading, refetch } = useGetCartCountQuery();
-  const { refetch: cartlistRefrsh } = useGetCartProductQuery()
+  const { data: cartcount, isLoading } = useGetCartCountQuery();
 
-  const { data: wishlistcount, isLoading: wislistloading, refetch: wishlistrefetch } = useGetWishlistCountQuery()
+  const { data: wishlistcount, isLoading: wislistloading } = useGetWishlistCountQuery()
 
-  // Fetch user info only if user is logged in
-  const { data: userinfo, isLoading: userinfoLoading, refetch: refetchUser } = useGetUserInfoQuery(undefined, {
+  // Fetch user info only if user is logged in.
+  // No polling: the header only shows the first name, which is refreshed on
+  // login/logout and via refetchOnFocus instead of every 15 seconds.
+  const { data: userinfo } = useGetUserInfoQuery(undefined, {
     skip: !checktoken, // Skip query if user is not logged in
     refetchOnFocus: true,
     refetchOnReconnect: true,
-    pollingInterval: checktoken ? 15000 : 0,
   })
 
   useEffect(() => {
@@ -86,19 +88,15 @@ const Header = () => {
     nvg(`/productdetails/${productid}`);
   }
 
-  const { data: searchapidata, isLoading: searchloading, refetch: refetchsearch, isError } = useGetProductBySearchQuery(serchvalue, { skip: serchvalue === '' })
-  const searchresult = async (value) => {
-    // console.log("kdkdd",searchapidata)
-    //     if(value == undefined || value == null || value == ''){     
-    //       refetchsearch()
-    //     }else{
-    refetchsearch()
+  // Debounced copy of the search input: the query is keyed on this value, so
+  // RTK Query refetches on its own when it changes (no manual refetch per keystroke).
+  const [debouncedSearch, setdebouncedSearch] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setdebouncedSearch(serchvalue.trim()), 300);
+    return () => clearTimeout(t);
+  }, [serchvalue]);
 
-    // setsearchdata(response.data.data)
-
-    // }
-  }
-
+  const { data: searchapidata, isLoading: searchloading, isError } = useGetProductBySearchQuery(debouncedSearch, { skip: debouncedSearch === '' })
 
   useEffect(() => {
     if (isLoading === false && wislistloading === false && cartcount?.totalItems !== undefined && wishlistcount?.totalItems !== undefined) {
@@ -113,10 +111,10 @@ const Header = () => {
     nvg("/");
   };
 
-  useEffect(() => {
-    refetch();
-    cartlistRefrsh();
-  }, [gobalvariable.cart])
+  // NOTE: the old `useEffect(..., [gobalvariable.cart])` that called
+  // refetch()/cartlistRefrsh() was removed. It created a feedback loop:
+  // query data -> dispatch -> state change -> refetch -> new query data.
+  // Cart and wishlist counts now refresh via `invalidatesTags` in cartapi/wishlistapi.
 
   const handleProfileClick = () => {
     if (checktoken) {
@@ -185,7 +183,7 @@ const Header = () => {
                           letterSpacing: 0,
                         }}
                         value={serchvalue}
-                        onChange={(e) => { searchresult(e.target.value); setserchvalue(e.target.value); setshowrecords(true) }}
+                        onChange={(e) => { setserchvalue(e.target.value); setshowrecords(true) }}
                         // onBlur={()=>{setshowrecords(false);searchresult([]);setserchvalue('')}}
                         placeholder="Search Product"
                       />
@@ -214,7 +212,7 @@ const Header = () => {
                       <li key={item._id || index}>
                         <div className="p-1 d-flex" style={{ gap: "10px", cursor: 'pointer' }} onClick={() => { transfer(item._id, item.title) }} >
                           <div className="imagecontain" style={{ width: '47%' }}>
-                            <img src={`http://localhost:8000/uploads/images/${item.product_image1}`} style={{ width: '100%', height: '100%' }} className="img-fluid  " alt="product" />
+                            <img src={imageUrl(item.product_image1)} style={{ width: '100%', height: '100%' }} className="img-fluid  " alt="product" />
                           </div>
                           <div className="cartinfo">
                             <h6 style={{ fontSize: '12px', color: '#059fe2', fontWeight: '600', padding: '3px 0px' }}>{item.product_name}</h6>
@@ -231,7 +229,7 @@ const Header = () => {
                     )) : serchvalue === '' ? '' : <li style={{ width: '100%' }}>
                       <div className="p-1 d-flex" style={{ gap: "10px", padding: '4px 0px', cursor: 'pointer', width: '100%', display: 'flex', justifyContent: 'center' }} >
 
-                        <h6 style={{ fontSize: '14px', color: '#333', fontWeight: '600', padding: '3px 0px' }}>No Record Fount</h6>
+                        <h6 style={{ fontSize: '14px', color: '#333', fontWeight: '600', padding: '3px 0px' }}>No Records Found</h6>
 
 
                       </div>
@@ -254,7 +252,7 @@ const Header = () => {
                           <img
                             src={`${process.env.PUBLIC_URL}/images/mega-store/brand/profile.png`}
                             className="newwidthpro"
-                            alt={404}
+                            alt=""
                           />
                           <span
                             className="mobilehide largesize"
@@ -334,7 +332,7 @@ const Header = () => {
                         <img
                           src={`${process.env.PUBLIC_URL}/images/mega-store/brand/search.png`}
                           className="newwidthpro"
-                          alt={404}
+                          alt=""
                         />
                       </button>
                       <NavLink to="/wishlist" className="showaccountcontent">
@@ -342,9 +340,9 @@ const Header = () => {
                         <img
                           src={`${process.env.PUBLIC_URL}/images/mega-store/brand/wishlist.png`}
                           className="newwidthpro"
-                          alt={404}
+                          alt=""
                         />
-                        <div className="item-count-contain inverce">{gobalvariable.wishlist}</div>
+                        <div className="item-count-contain inverce">{wishlistCount}</div>
                       </NavLink>
                     </li>
                     <span
@@ -367,10 +365,10 @@ const Header = () => {
                         <img
                           src={`${process.env.PUBLIC_URL}/images/mega-store/brand/cart.png`}
                           className="newwidthpro"
-                          alt={404}
+                          alt=""
                         />
                         <div className="item-count-contain inverce">
-                          {gobalvariable.cart}
+                          {cartCount}
                         </div>
                       </NavLink>
                     </li>
@@ -438,7 +436,7 @@ const Header = () => {
 
 
       {/* menu start here  */}
-      {pagename === "/cart" || pagename === "/checkout" || pagename === "/pay" ? "" : <Nav togglesidebar={showsidebar} closesidebar={closesidebar} />}
+      {["/cart", "/checkout", "/pay"].some((p) => pagename === p || pagename.startsWith(`${p}/`)) ? "" : <Nav togglesidebar={showsidebar} closesidebar={closesidebar} />}
       {/* menu start here  */}
 
 

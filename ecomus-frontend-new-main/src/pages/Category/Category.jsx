@@ -7,6 +7,7 @@ import ReactPaginate from "react-paginate";
 import Loader from "../../components/Loader";
 import { useGetAttributeByCategoryQuery } from "../../store/api/categoryapi";
 import RatingStars from "../../components/RatingStars";
+import { imageUrl } from "../../config";
 const Category = () => {
   const { id, name, url } = useParams();
   const nvg = useNavigate();
@@ -1110,7 +1111,7 @@ const Category = () => {
                                           >
                                             {" "}
                                             <img
-                                              src={`http://localhost:8000/uploads/images/${item?.product_image1}`}
+                                              src={imageUrl(item?.product_image1)}
                                               className="img-fluid  "
                                               alt="product"
                                             />{" "}
@@ -1375,7 +1376,7 @@ const Category = () => {
                                     }}
                                   >
                                     <i
-                                      class="fa-solid fa-arrow-down-wide-short"
+                                                                            className="fa-solid fa-arrow-down-wide-short"
                                       style={{ color: "#4150b5" }}
                                       onClick={() => {
                                         setsortby(!sortby);

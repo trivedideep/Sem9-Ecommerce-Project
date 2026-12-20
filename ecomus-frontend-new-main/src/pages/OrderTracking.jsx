@@ -3,6 +3,7 @@ import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import Header from "../components/Header/Header";
 import Footer from "../components/Footer";
+import { API_BASE_URL, getAuthToken } from "../config";
 
 const TIMELINE_STEPS = [
   {
@@ -57,9 +58,9 @@ const OrderTracking = () => {
       try {
         setLoading(true);
         setError("");
-        const token = localStorage.getItem("ecomustoken");
+        const token = getAuthToken();
         const response = await axios.get(
-          `http://localhost:8000/api/order/${orderId}`,
+          `${API_BASE_URL}order/${orderId}`,
           {
             headers: token ? { Authorization: `Bearer ${token}` } : {},
             signal: controller.signal,

@@ -1,7 +1,8 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { createApi } from '@reduxjs/toolkit/query/react'
+import { createBaseQuery } from './baseQuery'
 export const bannerApi = createApi({
   reducerPath: 'bannerApi',
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:8000/api/" }),
+  baseQuery: createBaseQuery(),
   endpoints: (builder) => ({
     getBanner: builder.query({
       query: () => ({

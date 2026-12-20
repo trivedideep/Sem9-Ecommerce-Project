@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Field, Form, Formik } from "formik";
 import { Loginuser } from "./Validation/Loginuser";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { tokenstore } from "../../Localstorage/Store";
 import {
   usePostLoginUserMutation,
@@ -22,6 +22,10 @@ import { useGoogleLogin } from "@react-oauth/google";
 const Loginsection = ({ isActive, onSwitch }) => {
   const [clientloginerrors, setclientloginerrors] = useState(null);
   const nvg = useNavigate();
+  const location = useLocation();
+  // After a successful login, return the user to the page ProtectedRoute
+  // bounced them from, otherwise fall back to the home page.
+  const destination = location.state?.from || "/home";
   const dispatch = useDispatch();
   const [loginuser] = usePostLoginUserMutation();
   const [googleAuth, { isLoading: isGoogleLoading }] = usePostGoogleAuthMutation();
@@ -52,7 +56,7 @@ const Loginsection = ({ isActive, onSwitch }) => {
           setclientloginerrors(null);
           tokenstore(response.data.token);
           dispatch(userApi.util.invalidateTags(["User"]));
-          nvg("/home");
+          nvg(destination);
         } else {
           setclientloginerrors(
             response?.error?.data?.message || "Google sign-in failed."
@@ -73,7 +77,7 @@ const Loginsection = ({ isActive, onSwitch }) => {
       if (response?.data?.status === "successfull") {
         tokenstore(response.data.token);
         dispatch(userApi.util.invalidateTags(["User"]));
-        nvg("/home");
+        nvg(destination);
       } else if (response?.error?.data?.message) {
         setclientloginerrors(response.error.data.message);
       }

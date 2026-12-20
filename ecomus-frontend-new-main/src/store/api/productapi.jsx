@@ -1,13 +1,8 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { createApi } from '@reduxjs/toolkit/query/react'
+import { createBaseQuery } from './baseQuery'
 export const productApi = createApi({
   reducerPath: 'productApi',
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:8000/api/product", prepareHeaders: (headers, { getState }) => {
-    const token = localStorage.getItem('ecomustoken'); // Retrieve the token from local storage
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-    return headers;
-  },}),
+  baseQuery: createBaseQuery('product'),
   endpoints: (builder) => ({
     getProductByCategory: builder.query({
         query: ({id,url}) => ({

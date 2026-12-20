@@ -1,13 +1,8 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { createApi } from '@reduxjs/toolkit/query/react'
+import { createBaseQuery } from './baseQuery'
 export const addressApi = createApi({
   reducerPath: 'addressApi',
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:8000/api/address", prepareHeaders: (headers, { getState }) => {
-    const token = localStorage.getItem('ecomustoken'); // Retrieve the token from local storage
-    if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
-    }
-    return headers;
-  },}),
+  baseQuery: createBaseQuery('address'),
   endpoints: (builder) => ({
     getUserAddress: builder.query({
         query: () => ({

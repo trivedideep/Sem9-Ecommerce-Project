@@ -5,6 +5,7 @@ import {  useGetWishlistCountQuery, useGetWishlistProductQuery,usePostDeleteWish
 import { useDispatch, useSelector } from "react-redux";
 import { addwishlist } from "../store/state/wishlist";
 import { useEffect } from "react";
+import { imageUrl } from "../config";
 
 const Wishlist = () => {
   const nvg = useNavigate();
@@ -123,13 +124,13 @@ refetch()
                                         >
                                           {" "}
                                           <img
-                                            src={`http://localhost:8000/uploads/images/${
+                                            src={imageUrl(
                                               item.product_id != null
                                                 ? item?.product_id
                                                     .product_image1
                                                 : item?.product_variant_id
                                                     .product_image1
-                                            }`}
+                                            )}
                                             onClick={() => {
                                               transfer(
                                                 item.product_id == null

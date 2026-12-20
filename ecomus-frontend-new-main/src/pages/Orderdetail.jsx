@@ -66,7 +66,7 @@ const [showtax,setshowtax] = useState(false)
                 <td><h6 className="td-color" style={{fontWeight: 400, lineHeight: "63px",fontSize:"14px", color: '#059fe2'}}>₹539.00</h6></td>
                 <td>
                   {/* <a href="javascript:void(0)" class="icon" style="color:#777777;padding: 0px 3px; line-height: 63px;"> <img src="/images/edit.png" alt="404"> </a> */}
-                  <a href="javascript:void(0)" className="icon" style={{color: '#777777', padding: '0px 3px', lineHeight: "63px"}}><img src="/images/delete.png" alt={404} /></a></td>
+                  <a href="javascript:void(0)" className="icon" style={{color: '#777777', padding: '0px 3px', lineHeight: "63px"}}><img src="/images/delete.png" alt="Delete" /></a></td>
               </tr>
               <tr>
                 <td><img src="/images/layout-3/product/4.jpg" width="80px" alt="cart" className=" " /></td>
@@ -82,7 +82,7 @@ const [showtax,setshowtax] = useState(false)
                 <td><h6 className="td-color" style={{fontWeight: 400, lineHeight: "63px",fontSize:"14px", color: '#059fe2'}}>₹6539.00</h6></td>
                 <td> 
                   {/* <a href="javascript:void(0)" class="icon" style="color:#777777;padding: 0px 3px; line-height: 63px;"> <img src="/images/edit.png" alt="404"> </a> */}
-                  <a href="javascript:void(0)" className="icon" style={{color: '#777777', padding: '0px 3px', lineHeight: "63px"}}><img src="/images/delete.png" alt={404} /></a></td>
+                  <a href="javascript:void(0)" className="icon" style={{color: '#777777', padding: '0px 3px', lineHeight: "63px"}}><img src="/images/delete.png" alt="Delete" /></a></td>
               </tr>
               <tr>
                 <td><img src="/images/layout-3/product/3.jpg" width="80px" alt="cart" className=" " /></td>
@@ -98,7 +98,7 @@ const [showtax,setshowtax] = useState(false)
                 <td><h6 className="td-color" style={{fontWeight: 400, lineHeight: "63px",fontSize:"14px", color: '#059fe2'}}>₹1539.00</h6></td>
                 <td> 
                   {/* <a href="javascript:void(0)" class="icon" style="color:#777777;padding: 0px 3px; line-height: 63px;"> <img src="/images/edit.png" alt="404"> </a> */}
-                  <a href="javascript:void(0)" className="icon" style={{color: '#777777', padding: '0px 3px', lineHeight: "63px"}}><img src="/images/delete.png" alt={404} /></a></td>
+                  <a href="javascript:void(0)" className="icon" style={{color: '#777777', padding: '0px 3px', lineHeight: "63px"}}><img src="/images/delete.png" alt="Delete" /></a></td>
               </tr>
             </tbody>
           </table>
@@ -126,7 +126,7 @@ const [showtax,setshowtax] = useState(false)
           <div className="firstrow px-2 mx-2 py-1 d-flex justify-content-between mt-1 align-items-center">
             <div className="firstcontianer d-flex align-items-start" style={{gap: 4}}>
               <div className="containerimg">
-                <img src="/images/carticon.png" alt={404} />
+                <img src="/images/carticon.png" alt="Cart" />
               </div>
               <div>
                 <p className="m-0" style={{fontWeight: 400,fontSize:"12px"}}>CGSTAXGGH applied</p>
@@ -140,7 +140,7 @@ const [showtax,setshowtax] = useState(false)
           <div className="firstrow px-2 mx-2 py-1 d-flex justify-content-between mt-1 align-items-center">
             <div className="firstcontianer d-flex align-items-start" style={{gap: 4}}>
               <div className="containerimg">
-                <img src="/images/carticon.png" alt={404} />
+                <img src="/images/carticon.png" alt="Cart" />
               </div>
               <div>
                 <p className="m-0" style={{fontWeight: 400,fontSize:"12px"}}>CGSTAXGGH applied</p>

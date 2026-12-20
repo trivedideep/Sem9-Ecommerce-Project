@@ -21,7 +21,7 @@ const Subcategory = ({ value, issubcategory }) => {
           {/* <img
             src={`${process.env.REACT_APP_API_IMAGE_URL}${value.banner}`}
             style={{ width: "25px" }}
-            alt={404}
+            alt=""
             className="hideonlaptop"
           />{" "} */}
           &nbsp; <span className="largefont"> {value.name} </span>
@@ -37,7 +37,7 @@ const Subcategory = ({ value, issubcategory }) => {
             {/* <img
               src={`${process.env.REACT_APP_API_IMAGE_URL}${value.banner}`}
               style={{ width: "25px" }}
-              alt={404}
+              alt=""
               className="hideonlaptop"
             />{" "} */}
             &nbsp; <span className="largefont"> {value.name}</span>

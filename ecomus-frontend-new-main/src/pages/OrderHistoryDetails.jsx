@@ -3,6 +3,7 @@ import Header from "../components/Header/Header";
 import Footer from "../components/Footer";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useGetOrderByIdQuery } from "../store/api/orderapi";
+import { imageUrl } from "../config";
 
 const currencyFormatter = new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -207,16 +208,15 @@ const OrderHistoryDetails = () => {
                                                         const { name, image, unitPrice, productId } = resolveProductData(item);
                                                         const quantity = item?.product_qty || 0;
                                                         const lineTotal = unitPrice * quantity;
-                                                        const imageUrl = image
-                                                            ? `http://localhost:8000/uploads/images/${image}`
+                                                        const productImageUrl = image
+                                                            ? imageUrl(image)
                                                             : "";
-
                                                         return (
                                                             <tr key={item?._id || `${name}-${quantity}`}>
                                                                 <td className="px-3" style={{ width: "120px" }}>
-                                                                    {imageUrl ? (
+                                                                    {productImageUrl ? (
                                                                         <img
-                                                                            src={imageUrl}
+                                                                            src={productImageUrl}
                                                                             width="80"
                                                                             alt={name}
                                                                             className="img-fluid"

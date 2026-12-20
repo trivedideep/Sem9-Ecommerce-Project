@@ -85,7 +85,7 @@ function Productdetailstwo() {
                       <div className="row">
                         <div className="col-md-3 col-3">
 
-                          <div class='container-fluid px-lg-4 px-md-3 px-2' >
+                          <div className='container-fluid px-lg-4 px-md-3 px-2' >
 
 
                             <div className='shirt'><img src="./images/product-sidebar/001.jpg" onClick={() => { setviewimg("./images/product-sidebar/001.jpg") }} alt="" className="img-fluid  image_zoom_cls-0" /></div>

@@ -95,8 +95,8 @@ export const OrderHistorytwo = () => {
                   {/* <div id="tab-2" style={{ display: owl == 'tab-2' ? 'block' : 'none' }} className={owl == 'tab-2' ? "tab-content active default product-block3" : "tab-content product-block3"}> */}
                   <div className="row py-xl-4 py-3">
                     <div className={currentwdith < 730 ? filter == true ? "col-5 d-none px-0 align-items-center" : "col-3 d-none px-0 align-items-center" : "col-3 "} style={{ flexDirection: 'column', zIndex: 1, left: "-15px", display: filter == true ? "block" : "none" }}  >
-                      <div class="card" style={{ width: "92%" }}>
-                        <div class="card-body">
+                      <div className="card" style={{ width: "92%" }}>
+                        <div className="card-body">
                           <div className="collection-filter-block creative-card creative-inner category-side" style={{ padding: '0px 5px' }}>
                             {/* brand filter start */}
                             {/* <div className="collection-mobile-back">
