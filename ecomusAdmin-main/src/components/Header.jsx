@@ -1,93 +1,125 @@
-import React, { useMemo } from "react";
-import img from "../assets/qwerty.png";
-import { BsFillEnvelopeFill } from "react-icons/bs";
-import {
-  FaBell,
-  FaCog,
-  FaEuroSign,
-  FaSignature,
-  FaUserAlt,
-} from "react-icons/fa";
-import { getsoh, gettoken, removeToken } from "../Localstorage/Store";
-import { NavLink, useNavigate } from "react-router-dom";
-import { AiOutlineDown } from "react-icons/ai";
-// import img2 from "../assets/loginlogo.png";
-import img2 from "../assets/Ecomus.svg";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
+import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
+import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
+import PersonOutlineRoundedIcon from "@mui/icons-material/PersonOutlineRounded";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import MenuOpenRoundedIcon from "@mui/icons-material/MenuOpenRounded";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import { useTheme } from "../context/ThemeContext";
+import { gettoken, removeToken } from "../Localstorage/Store";
 import { useContactlistlatestQuery } from "../store/api/webinfoapi";
 import { useGetUserInfoQuery } from "../store/api/userapi";
 import { useLazyGetOutOfStockProductsQuery } from "../store/api/productapi";
-const Header = () => {
-  const nvg = useNavigate();
 
-  const apiBaseUrl = process.env.REACT_APP_API_URL || "http://localhost:8000/api/";
+const PAGE_TITLES = [
+  { match: (p) => p === "/dashboard", crumb: "Overview", title: "Dashboard" },
+  { match: (p) => p.startsWith("/userlist") || p.startsWith("/edituser"), crumb: "Management", title: "Users" },
+  { match: (p) => p.startsWith("/orderlist") || p.startsWith("/editorder"), crumb: "Management", title: "Orders" },
+  { match: (p) => p.startsWith("/cartlist"), crumb: "Management", title: "Carts" },
+  { match: (p) => p.startsWith("/productlist") || p.startsWith("/addproduct") || p.startsWith("/editproduct"), crumb: "Management", title: "Products" },
+  { match: (p) => p.startsWith("/addvariant") || p.startsWith("/editvariant"), crumb: "Products", title: "Variants" },
+  { match: (p) => p.startsWith("/categorylist") || p.startsWith("/addcategory") || p.startsWith("/editcategory"), crumb: "Management", title: "Categories" },
+  { match: (p) => p.startsWith("/brandlist") || p.startsWith("/addbrand") || p.startsWith("/editbrand"), crumb: "Management", title: "Brands" },
+  { match: (p) => p.startsWith("/attributelist") || p.startsWith("/addattribute") || p.startsWith("/editattribute"), crumb: "Management", title: "Attributes" },
+  { match: (p) => p.startsWith("/bannerlist") || p.startsWith("/addbanner") || p.startsWith("/editbanner"), crumb: "Storefront", title: "Banners" },
+  { match: (p) => p.startsWith("/taxes"), crumb: "Storefront", title: "Tax Manager" },
+  { match: (p) => p.startsWith("/webinfo"), crumb: "Settings", title: "Web Detail" },
+  { match: (p) => p.startsWith("/contactlist") || p.startsWith("/viewcontactform"), crumb: "Settings", title: "Contact Requests" },
+  { match: (p) => p.startsWith("/profiledetail") || p.startsWith("/editprofile") || p.startsWith("/addprofile"), crumb: "Account", title: "Profile" },
+];
+
+const getInitials = (first = "", last = "") => {
+  const a = String(first).trim().charAt(0);
+  const b = String(last).trim().charAt(0);
+  return `${a}${b}` || "A";
+};
+
+const Header = ({ onMobileMenuClick, onToggleSidebar, sidebarCollapsed }) => {
+  const { isDark, toggleTheme } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [openMenu, setOpenMenu] = useState(null); // "messages" | "alerts" | "profile" | null
+  const headerRef = useRef(null);
+
+  const apiBaseUrl =
+    process.env.REACT_APP_API_URL || "http://localhost:8000/api/";
   const imageBaseUrl = useMemo(() => {
     const fallback = "http://localhost:8000/uploads/images/";
-
-    if (!apiBaseUrl) {
-      return fallback;
-    }
-
+    if (!apiBaseUrl) return fallback;
     if (apiBaseUrl.includes("/api")) {
       return apiBaseUrl.replace(/\/api\/?$/, "/uploads/images/");
     }
-
     try {
-      const parsed = new URL(apiBaseUrl);
-      return `${parsed.origin}/uploads/images/`;
-    } catch (error) {
-      console.warn("Unable to derive image base URL from API base", error);
+      return `${new URL(apiBaseUrl).origin}/uploads/images/`;
+    } catch {
       return fallback;
     }
   }, [apiBaseUrl]);
 
-  // Call gettoken() defensively to avoid crashes when localStorage value is missing/invalid
   let usertoken = null;
   try {
-    const tk = gettoken();
-    usertoken = tk ?? null;
-  } catch (err) {
-    console.warn("gettoken() failed in Admin Header — treating as not-logged-in:", err);
+    usertoken = gettoken() ?? null;
+  } catch {
     usertoken = null;
   }
 
-  console.log("this user info", usertoken)
-  const logoutevt = async () => {
-    removeToken();
-    nvg("/");
-  };
-  const sshh = getsoh();
-
   const { data: userData, isLoading } = useContactlistlatestQuery();
-
-  // Fetch logged-in admin user info
-  const { data: userinfo, isLoading: userinfoLoading } = useGetUserInfoQuery(undefined, {
-    skip: !usertoken // Skip query if user is not logged in
+  const { data: userinfo } = useGetUserInfoQuery(undefined, {
+    skip: !usertoken,
   });
 
-  console.log("dkdkdkdkkc", userData)
+  const [
+    fetchOutOfStockProducts,
+    { data: outOfStockResponse, isFetching: outOfStockLoading },
+  ] = useLazyGetOutOfStockProductsQuery();
 
-  const notificationCount = Array.isArray(userData?.data) ? userData.data.length : 0;
-  const notificationCountLabel = notificationCount > 99 ? "99+" : notificationCount;
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-  const [fetchOutOfStockProducts, { data: outOfStockResponse, isFetching: outOfStockLoading }]
-    = useLazyGetOutOfStockProductsQuery();
+  useEffect(() => {
+    setOpenMenu(null);
+  }, [location.pathname]);
+
+  const notificationList = Array.isArray(userData?.data) ? userData.data : [];
+  const notificationCount = notificationList.length;
+  const notificationCountLabel =
+    notificationCount > 99 ? "99+" : notificationCount;
 
   const outOfStockProducts = useMemo(() => {
-    const rawList = Array.isArray(outOfStockResponse?.data) ? outOfStockResponse.data : [];
+    const rawList = Array.isArray(outOfStockResponse?.data)
+      ? outOfStockResponse.data
+      : [];
     const seen = new Set();
 
     return rawList.reduce((acc, item) => {
-      const key = item?._id || item?.id || item?.product_id || item?.productId || item?.product_name;
-      if (!key || seen.has(key)) {
-        return acc;
-      }
+      const key =
+        item?._id ||
+        item?.id ||
+        item?.product_id ||
+        item?.productId ||
+        item?.product_name;
+      if (!key || seen.has(key)) return acc;
       seen.add(key);
 
       const imageName = item?.product_image1;
       let imageUrl = null;
-
       if (typeof imageName === "string" && imageName.trim().length > 0) {
-        imageUrl = /^https?:/i.test(imageName) ? imageName : `${imageBaseUrl}${imageName}`;
+        imageUrl = /^https?:/i.test(imageName)
+          ? imageName
+          : `${imageBaseUrl}${imageName}`;
       }
 
       acc.push({ ...item, imageUrl });
@@ -98,271 +130,257 @@ const Header = () => {
   const outOfStockCount = outOfStockProducts.length;
   const outOfStockCountLabel = outOfStockCount > 99 ? "99+" : outOfStockCount;
 
-  const handleOutOfStockClick = () => {
-    fetchOutOfStockProducts();
+  const pageMeta =
+    PAGE_TITLES.find((item) => item.match(location.pathname)) || {
+      crumb: "Admin",
+      title: "Ecomus",
+    };
+
+  const fullName = `${userinfo?.data?.first_name || "Admin"} ${
+    userinfo?.data?.last_name || ""
+  }`.trim();
+  const email = userinfo?.data?.email || "Administrator";
+  const initials = getInitials(
+    userinfo?.data?.first_name || "A",
+    userinfo?.data?.last_name || ""
+  );
+
+  const handleToggleAlerts = () => {
+    const next = openMenu === "alerts" ? null : "alerts";
+    setOpenMenu(next);
+    if (next === "alerts") {
+      fetchOutOfStockProducts();
+    }
   };
 
+  const handleLogout = () => {
+    removeToken();
+    navigate("/");
+  };
 
-
+  if (!usertoken) return null;
 
   return (
-    usertoken ? <div
-      className="header"
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        padding: "0px",
-      }}
-    >
-      <div>
-        {sshh !== true ? (
-          <img src={img2} alt="qwerty" style={{ height: "24px", marginLeft: "4px" }} />
-        ) : (
-          ""
-        )}
+    <header className="adm-header" ref={headerRef}>
+      <div className="adm-header-left">
+        <button
+          type="button"
+          className="adm-sidebar-toggle"
+          onClick={onToggleSidebar}
+          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        >
+          {sidebarCollapsed ? (
+            <MenuRoundedIcon style={{ fontSize: 20 }} />
+          ) : (
+            <MenuOpenRoundedIcon style={{ fontSize: 20 }} />
+          )}
+        </button>
+
+        <button
+          type="button"
+          className="adm-mobile-toggle"
+          onClick={onMobileMenuClick}
+          aria-label="Open menu"
+        >
+          <MenuRoundedIcon style={{ fontSize: 20 }} />
+        </button>
+
+        <div className="adm-page-meta">
+          <span className="adm-page-crumb">{pageMeta.crumb}</span>
+          <span className="adm-page-title">{pageMeta.title}</span>
+        </div>
       </div>
-      <div style={{ display: "flex" }}>
-        <div className="icongroup">
-          <div style={{ width: "0px", height: "0px" }}>
 
-          </div>
+      <div className="adm-header-right">
+        {/* Theme Toggle */}
+        <button
+          type="button"
+          className="adm-icon-btn"
+          onClick={toggleTheme}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {isDark ? (
+            <LightModeOutlinedIcon style={{ fontSize: 20 }} />
+          ) : (
+            <DarkModeOutlinedIcon style={{ fontSize: 20 }} />
+          )}
+        </button>
 
+        {/* Contact Messages */}
+        <div className="adm-icon-wrap">
+          <button
+            type="button"
+            className={`adm-icon-btn ${openMenu === "messages" ? "open" : ""}`}
+            onClick={() =>
+              setOpenMenu((prev) => (prev === "messages" ? null : "messages"))
+            }
+            aria-label="Messages"
+          >
+            <MailOutlineRoundedIcon style={{ fontSize: 20 }} />
+            {notificationCount > 0 && (
+              <span className="adm-badge">{notificationCountLabel}</span>
+            )}
+          </button>
 
-
-          <div className="icon white" style={{ position: "relative" }}>
-            <div className="btn-group">
-              {/* <button type="button" className="btn btn-danger"></button> */}
-              <button
-                type="button"
-                className="btn dropdown-toggle-split"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                style={{ position: "relative" }}
-              >
-                <BsFillEnvelopeFill color="white" size="19px" />
-                {/* <span className="visually-hidden">Toggle Dropdown</span> */}
-                {notificationCount > 0 && (
-                  <span
-                    style={{
-                      position: "absolute",
-                      top: "-6px",
-                      right: "-6px",
-                      background: "#ff4d4f",
-                      color: "#fff",
-                      borderRadius: "12px",
-                      minWidth: "18px",
-                      height: "18px",
-                      padding: "0 4px",
-                      fontSize: "10px",
-                      fontWeight: 600,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      lineHeight: 1,
-                      pointerEvents: "none",
-                    }}
-                  >
-                    {notificationCountLabel}
-                  </span>
-                )}
-              </button>
-              <ul className="dropdown-menu">
-                <div className="notification">
-                  <h6 style={{ position: 'relative', top: '10px' }}>Notification</h6>
-                  {/* <h6 className="ms-auto">Clear All</h6> */}
-                </div>{" "}
-                <hr />
-                {isLoading === false && userData?.data ? userData.data.map((item, index) => (
-                  <>
-                    <div className="col drop-msg d-flex align-items-start ms-3 col-12">
-                      <div className="col-3">
-                        <img src={img} alt="" />
+          {openMenu === "messages" && (
+            <div className="adm-dropdown">
+              <div className="adm-dropdown-header">
+                <h6 className="adm-dropdown-title">Messages</h6>
+                <span className="adm-dropdown-pill">
+                  {notificationCount} new
+                </span>
+              </div>
+              <div className="adm-dropdown-body">
+                {!isLoading && notificationList.length > 0 ? (
+                  notificationList.map((item, index) => (
+                    <div
+                      className="adm-noti-item"
+                      key={item._id || `${item.firstname}-${index}`}
+                    >
+                      <div className="adm-noti-avatar">
+                        {getInitials(item.firstname, item.lastname)}
                       </div>
-                      <div className="col-9">
-                        <h6 className="noti-h">{item.firstname} {item.lastname}</h6>
-                        <h6 className="noti">
-                          {item.Message.length > 40 ? `${item.Message.substring(0, 40)}...` : `${item.Message.substring(0, 25)}`}
-                        </h6>
+                      <div className="adm-noti-content">
+                        <p className="adm-noti-title">
+                          {item.firstname} {item.lastname}
+                        </p>
+                        <p className="adm-noti-desc">
+                          {item.Message && item.Message.length > 55
+                            ? `${item.Message.substring(0, 55)}...`
+                            : item.Message}
+                        </p>
                       </div>
                     </div>
-                    <hr /></>)) : ''}
-
-                {/* <div className="col drop-msg d-flex align-items-start ms-3 col-12">
-                   <div className="col-3">
-                     <img src={img} alt="" />
-                   </div>
-                   <div className="col-9">
-                     <h6 className="noti-h">Rohit Kumar</h6>
-                     <h6 className="noti">
-                       Lorem ipsum, dolor sit amet consectetur adipisicing elit.
-                     </h6>
-                   </div>
-                 </div>  */}
-                {/* <div className="">
-                  {" "}
-                  <hr />
-                  <h6 className="text-center">View All</h6>
-                </div> */}
-              </ul>
-            </div>
-          </div>
-
-          <div className="icon white" style={{ position: "relative" }}>
-            <div className="btn-group">
-              <button
-                type="button"
-                className="btn dropdown-toggle-split"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-                style={{ position: "relative" }}
-                onClick={handleOutOfStockClick}
-              >
-                <FaBell size="19px" />
-                {outOfStockCount > 0 && (
-                  <span
-                    style={{
-                      position: "absolute",
-                      top: "-6px",
-                      right: "-6px",
-                      background: "#ff4d4f",
-                      color: "#fff",
-                      borderRadius: "12px",
-                      minWidth: "18px",
-                      height: "18px",
-                      padding: "0 4px",
-                      fontSize: "10px",
-                      fontWeight: 600,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      lineHeight: 1,
-                      pointerEvents: "none",
-                    }}
-                  >
-                    {outOfStockCountLabel}
-                  </span>
-                )}
-              </button>
-              <ul className="dropdown-menu dropdown-menu-end">
-                <div className="notification">
-                  <h6 style={{ position: "relative", top: "10px" }}>Stock Alerts</h6>
-                </div>
-                <hr />
-                {outOfStockLoading ? (
-                  <p className="text-muted mb-0 px-3" style={{ fontSize: "13px" }}>
-                    Loading alerts...
-                  </p>
-                ) : outOfStockCount > 0 ? (
-                  outOfStockProducts.map((item, index) => {
-                    const itemKey =
-                      item?._id ||
-                      item?.id ||
-                      item?.product_id ||
-                      item?.productId ||
-                      `${item?.product_name || "product"}-${index}`;
-
-                    const productImageSrc = item.imageUrl || img;
-
-                    return (
-                      <React.Fragment key={itemKey}>
-                        <div className="col drop-msg d-flex align-items-start ms-3 col-12">
-                          <div className="col-3">
-                            <img
-                              src={productImageSrc}
-                              alt={item?.product_name || "Product"}
-                              style={{ width: "48px", height: "48px", objectFit: "cover", borderRadius: "8px" }}
-                            />
-                          </div>
-                          <div className="col-9">
-                            <h6 className="noti-h">{item?.product_name || "Unknown product"}</h6>
-                            <h6 className="noti">Product out of stock</h6>
-                          </div>
-                        </div>
-                        <hr />
-                      </React.Fragment>
-                    );
-                  })
+                  ))
                 ) : (
-                  <p className="text-muted mb-0 px-3" style={{ fontSize: "13px" }}>
-                    All products are in stock.
-                  </p>
+                  <div className="adm-noti-empty">No recent messages.</div>
                 )}
-              </ul>
-            </div>
-          </div>
-        </div>
-        <div className="userlogo">
-          <img src={img} alt="qwerty" />
-        </div>
-        <div className="sec-center">
-          <input
-            className="dropdown"
-            type="checkbox"
-            id="dropdown"
-            name="dropdown"
-          />
-          <label className="for-dropdown" htmlFor="dropdown">
-            {userinfo?.data?.first_name || 'Admin'} {userinfo?.data?.last_name || ''}
-            <AiOutlineDown />
-          </label>
-          <div className="section-dropdown">
-            <div
-              className="col sec-profile d-flex align-items-center justify-content-center mt-2 ms-1 col-12"
-              style={{ flexDirection: "column" }}
-            >
-              <div className="col">
-                <img src={img} alt="" />
-              </div>
-              <div className="col-12 name-drop">
-                <p className="head-txt">{userinfo?.data?.first_name || 'Admin'} {userinfo?.data?.last_name || ''}</p>
-                <p className="head-para">{userinfo?.data?.email || ''}</p>
               </div>
             </div>
-            <ul className="p-0">
-              <li>
-                <NavLink to="/profiledetail">
-                  <FaUserAlt /> <span>View Profile</span>{" "}
+          )}
+        </div>
+
+        {/* Out-of-Stock Alerts */}
+        <div className="adm-icon-wrap">
+          <button
+            type="button"
+            className={`adm-icon-btn ${openMenu === "alerts" ? "open" : ""}`}
+            onClick={handleToggleAlerts}
+            aria-label="Stock alerts"
+          >
+            <NotificationsNoneRoundedIcon style={{ fontSize: 21 }} />
+            {outOfStockCount > 0 && (
+              <span className="adm-badge">{outOfStockCountLabel}</span>
+            )}
+          </button>
+
+          {openMenu === "alerts" && (
+            <div className="adm-dropdown">
+              <div className="adm-dropdown-header">
+                <h6 className="adm-dropdown-title">Stock Alerts</h6>
+                <span className="adm-dropdown-pill">
+                  {outOfStockCount} items
+                </span>
+              </div>
+              <div className="adm-dropdown-body">
+                {outOfStockLoading ? (
+                  <div className="adm-noti-empty">Loading alerts...</div>
+                ) : outOfStockProducts.length > 0 ? (
+                  outOfStockProducts.map((item, index) => (
+                    <div
+                      className="adm-noti-item"
+                      key={
+                        item?._id ||
+                        item?.id ||
+                        item?.product_id ||
+                        `${item?.product_name || "product"}-${index}`
+                      }
+                    >
+                      {item.imageUrl ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item?.product_name || "Product"}
+                          className="adm-noti-img"
+                        />
+                      ) : (
+                        <div className="adm-noti-avatar">P</div>
+                      )}
+                      <div className="adm-noti-content">
+                        <p className="adm-noti-title">
+                          {item?.product_name || "Unknown product"}
+                        </p>
+                        <p className="adm-noti-desc">Product out of stock</p>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="adm-noti-empty">
+                    All products are in stock.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="adm-divider" />
+
+        {/* Profile Menu */}
+        <div className="adm-icon-wrap">
+          <button
+            type="button"
+            className={`adm-profile-btn ${openMenu === "profile" ? "open" : ""}`}
+            onClick={() =>
+              setOpenMenu((prev) => (prev === "profile" ? null : "profile"))
+            }
+          >
+            <div className="adm-profile-avatar">{initials}</div>
+            <div className="adm-profile-info">
+              <span className="adm-profile-name">{fullName}</span>
+              <span className="adm-profile-role">Admin</span>
+            </div>
+            <span className="adm-profile-caret">
+              <KeyboardArrowDownRoundedIcon style={{ fontSize: 18 }} />
+            </span>
+          </button>
+
+          {openMenu === "profile" && (
+            <div className="adm-dropdown profile">
+              <div className="adm-profile-head">
+                <div className="adm-profile-avatar">{initials}</div>
+                <div className="adm-profile-head-meta">
+                  <div className="adm-profile-head-name">{fullName}</div>
+                  <div className="adm-profile-head-email">{email}</div>
+                </div>
+              </div>
+              <div className="adm-menu-list">
+                <NavLink to="/profiledetail" className="adm-menu-item">
+                  <PersonOutlineRoundedIcon style={{ fontSize: 18 }} />
+                  View Profile
                 </NavLink>
-              </li>
-              <li>
-                <NavLink to="/accountpassword">
-                  <FaCog /> <span>Account Setting</span>{" "}
+                <NavLink to="/accountpassword" className="adm-menu-item">
+                  <SettingsOutlinedIcon style={{ fontSize: 18 }} />
+                  Account Settings
                 </NavLink>
-              </li>
-              <li>
-                <NavLink to="/logactivity">
-                  <FaSignature /> <span>Login Activity</span>{" "}
-                </NavLink>{" "}
-                <hr />
-              </li>
-              <li onClick={logoutevt}>
-                <NavLink to="#">
-                  {" "}
-                  <FaEuroSign /> <span>Log Out</span>{" "}
+                <NavLink to="/logactivity" className="adm-menu-item">
+                  <HistoryRoundedIcon style={{ fontSize: 18 }} />
+                  Login Activity
                 </NavLink>
-              </li>
-            </ul>
-          </div>
+                <button
+                  type="button"
+                  className="adm-menu-item danger"
+                  onClick={handleLogout}
+                >
+                  <LogoutRoundedIcon style={{ fontSize: 18 }} />
+                  Log Out
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    </div> : ''
+    </header>
   );
 };
 

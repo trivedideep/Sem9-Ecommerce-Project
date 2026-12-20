@@ -1,211 +1,385 @@
-import React, { useEffect, useState } from "react";
-import { BiEdit } from "react-icons/bi";
+import React, { useMemo, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { DataGrid, GridToolbar } from "@mui/x-data-grid";
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
+import HourglassTopRoundedIcon from "@mui/icons-material/HourglassTopRounded";
+import LocalShippingOutlinedIcon from "@mui/icons-material/LocalShippingOutlined";
+import TaskAltRoundedIcon from "@mui/icons-material/TaskAltRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import Loadercomp from "../../../components/Loadercomp";
-import { AiOutlineDelete } from "react-icons/ai";
-import { BsQuestionLg } from "react-icons/bs";
-import {
-  useDeleteCategoryMutation,
-} from "../../../store/api/categoryapi";
-import { useDeleteBannerMutation, useGetAllBannerQuery } from "../../../store/api/bannerapi";
 import { useGetAllOrderQuery } from "../../../store/api/orderapi";
 
+const AVATAR_PALETTES = [
+  { bg: "#eef2ff", color: "#4f46e5" },
+  { bg: "#ecfdf5", color: "#059669" },
+  { bg: "#fef3c7", color: "#b45309" },
+  { bg: "#f3e8ff", color: "#7c3aed" },
+  { bg: "#e0f2fe", color: "#0369a1" },
+  { bg: "#ffe4e6", color: "#be123c" },
+];
+
+const PAGE_SIZE = 10;
+
+const getInitials = (name = "") => {
+  const parts = String(name).trim().split(/\s+/);
+  const a = parts[0]?.charAt(0) || "";
+  const b = parts[1]?.charAt(0) || "";
+  return `${a}${b}` || "C";
+};
+
+const getStatusVariant = (status = "") => {
+  const s = String(status).toLowerCase();
+  if (s.includes("deliver") || s.includes("complete")) return "success";
+  if (s.includes("pending") || s.includes("confirm")) return "warning";
+  if (s.includes("ship") || s.includes("process") || s.includes("dispatch")) {
+    return "info";
+  }
+  if (s.includes("cancel") || s.includes("fail") || s.includes("reject")) {
+    return "danger";
+  }
+  return "neutral";
+};
+
+const formatDate = (raw) => {
+  if (!raw) return "—";
+  const cleaned = String(raw).split("Time")[0];
+  const d = new Date(cleaned);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  return d.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const formatCurrency = (val) =>
+  `₹${Number(val || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  })}`;
+
 const Table = () => {
-  const [data, setData] = useState([]);
-  const [loading, setloading] = useState(false);
-  const [isdelete, setisdelete] = useState(0);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [page, setPage] = useState(1);
 
-  // data grid setting start here
-  const colums = [
-    {
-      field: "serialNo",
-      headerName: "S.No",
-      headerAlign: "center",
-      align: "center",
-      flex: 0.3,
-    },
-    {
-      field: "fullname",
-      headerName: "Name",
-      headerAlign: "center",
-      align: "center",
-      flex: 0.6,
-    },
-    {
-      field: "orderid",
-      headerName: "Order ID",
-      headerAlign: "center",
-      align: "center",
-      flex: 0.6,
-    },
-    {
-      field: "payment_method",
-      headerName: "Method",
-      headerAlign: "center",
-      align: "center",
-      flex: 0.6,
-    },
-    { field: "contact", headerName: "Mobile", flex: 0.6 },
-    { field: "formatdate", headerName: "Order Date", flex: 0.6 },
-    {
-      field: "grand_total_amount",
-      headerName: "Total Amount",
-      headerAlign: "center",
-      align: "center",
-      flex: 0.6,
-    },
-    {
-      field: "order_status",
-      headerName: "Order Status",
-      headerAlign: "center",
-      align: "center",
-      flex: 0.4,
-      renderCell: ({ row: { order_status } }) => {
-        return (
-          <button
-            className={"btn btn-success custombtn12 custombtn122"}
-          >
-            {order_status}
-          </button>
-        );
-      },
-    },
-    {
-      field: "_id",
-      headerName: "Action",
-      headerAlign: "center",
-      align: "center",
-      flex: 0.5,
-      renderCell: ({ row }) => {
-        if (row.order_status === "Delivered") {
-          return (
-            <span style={{ color: "#6c757d", fontSize: "12px" }}>
-              Delivered
-            </span>
-          );
-        }
-
-        return (
-          <div>
-            <NavLink to={`/editorder/${row._id}`}>
-              <BiEdit fontSize={16} color="#0C5398" />
-            </NavLink>
-          </div>
-        );
-      },
-    },
-  ];
-  // data grid setting end here
-
-  // delete category record start here
-  const [deletereord] = useDeleteBannerMutation();
-  const deletecategory = () => {
-    const response = deletereord(isdelete);
-    setisdelete(0);
-    window.location.reload();
-  };
-  // delete category record end here
-
-
-  // fetch all category api start here
   const { data: orderData, isLoading } = useGetAllOrderQuery();
-  useEffect(() => {
-    if (isLoading == false) {
-      async function fetchData() {
-        setloading(true);
-        try {
 
-          console.log("data number 3", orderData)
-          const dataWithSerialNumbers = orderData.data.map((row, index) => ({
-            ...row,
-            serialNo: index + 1,
-            id: index + 1,
-            fullname: row.user_id == null ? 'undefined' : `${row?.user_id?.first_name} ${row?.user_id?.last_name}`,
-            contact: row.user_id == null ? 'undefined' : row?.user_id?.mobile,
-            formatdate: new Date(row.createdAt.split('Time')[0]).toLocaleDateString('en-GB', {
-              hour: 'numeric',
-              minute: 'numeric'
-            })
-          }));
-          console.log("data number 4", dataWithSerialNumbers)
-          console.log("data number 5", orderData)
-          setData(dataWithSerialNumbers);
-          setloading(false);
-        } catch (error) {
-          setloading(false);
-        }
-      }
-      console.log("check data 2", orderData)
-      fetchData();
+  const orders = useMemo(() => {
+    const raw = Array.isArray(orderData?.data) ? orderData.data : [];
+    return raw.map((row) => {
+      const fullname =
+        row.user_id == null
+          ? "Guest Customer"
+          : `${row.user_id.first_name || ""} ${row.user_id.last_name || ""}`.trim() ||
+            "Customer";
+      return {
+        ...row,
+        fullname,
+        contact: row.user_id?.mobile || "—",
+        formattedDate: formatDate(row.createdAt),
+      };
+    });
+  }, [orderData]);
 
-    }
+  const stats = useMemo(() => {
+    let pending = 0;
+    let shipped = 0;
+    let delivered = 0;
+    orders.forEach((o) => {
+      const s = String(o.order_status || "").toLowerCase();
+      if (s.includes("deliver")) delivered += 1;
+      else if (s.includes("ship")) shipped += 1;
+      else if (s.includes("pending")) pending += 1;
+    });
+    return {
+      total: orders.length,
+      pending,
+      shipped,
+      delivered,
+    };
+  }, [orders]);
 
-    console.log("check data 1", orderData)
-  }, [orderData, isLoading]);
-  // fetch all category api start here
+  const filteredOrders = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return orders.filter((o) => {
+      const s = String(o.order_status || "").toLowerCase();
+      const matchesStatus =
+        statusFilter === "All" || s === statusFilter.toLowerCase();
+      if (!matchesStatus) return false;
+      if (!q) return true;
+      return (
+        String(o.orderid || "").toLowerCase().includes(q) ||
+        o.fullname.toLowerCase().includes(q) ||
+        String(o.contact || "").toLowerCase().includes(q) ||
+        String(o.payment_method || "").toLowerCase().includes(q)
+      );
+    });
+  }, [orders, search, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedOrders = filteredOrders.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
+
+  const handleExportCsv = () => {
+    const headers = [
+      "Order ID",
+      "Customer",
+      "Mobile",
+      "Payment Method",
+      "Order Date",
+      "Total Amount",
+      "Status",
+    ];
+    const rows = filteredOrders.map((o) => [
+      `"${String(o.orderid || "")}"`,
+      `"${o.fullname.replace(/"/g, '""')}"`,
+      `"${String(o.contact || "")}"`,
+      `"${String(o.payment_method || "")}"`,
+      `"${o.formattedDate}"`,
+      `"${Number(o.grand_total_amount || 0)}"`,
+      `"${String(o.order_status || "")}"`,
+    ]);
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "orders-export.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
-    isLoading == false ? <div
-      className="row bg-white pb-4 rounded-bottom table-responsive"
-      style={{ paddingBottom: "7rem" }}
-    >
-      {loading ? (
-        <div style={{ textAlign: "center", fontWeight: "700" }}>
-          <Loadercomp size={100} />
+    <>
+      {/* Summary KPIs */}
+      <div className="ord-stats-grid">
+        <div className="ord-stat-card">
+          <div>
+            <p className="ord-stat-label">Total Orders</p>
+            <p className="ord-stat-value">{stats.total}</p>
+          </div>
+          <div className="ord-stat-icon indigo">
+            <ShoppingBagOutlinedIcon style={{ fontSize: 22 }} />
+          </div>
         </div>
-      ) : (
-        <DataGrid
-          columns={colums}
-          rows={data}
-          density="compact"
-          pageSizeOptions={[10, 20, 30, 50, 100]}
-          components={{ Toolbar: GridToolbar }}
-        />
-      )}
-      <div
-        className={isdelete !== 0 ? "modal fade show" : "modal fade"}
-        style={{ display: isdelete !== 0 ? "block" : "none" }}
-        id="exampleModal1400000"
-        tabindex="-1"
-        aria-labelledby="exampleModalLabel"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog modal-dialog-centered ">
-          <div className="modal-content">
-            <BsQuestionLg className="question-logo" />
-            <div className="modal-header mod-line"></div>
-            <div className="modal-body">
-              <div className="row gy-3 mt-2">
-                <h1 className="ccedit-h">Warning</h1>
-                <p className="ccedit-p">
-                  Do You Really Want to Delete This Reord
-                </p>
-              </div>
-            </div>
-            <div className="modal-footer mod-line m-auto">
-              <button
-                type="button"
-                className="btn closebtn text-white"
-                onClick={deletecategory}
-              >
-                Proceed
-              </button>
-              <button
-                type="button"
-                className="btn text-white"
-                style={{ background: "grey" }}
-                onClick={() => {
-                  setisdelete(0);
-                }}
-              >
-                Cancel
-              </button>
-            </div>
+
+        <div className="ord-stat-card">
+          <div>
+            <p className="ord-stat-label">Pending</p>
+            <p className="ord-stat-value">{stats.pending}</p>
+          </div>
+          <div className="ord-stat-icon amber">
+            <HourglassTopRoundedIcon style={{ fontSize: 22 }} />
+          </div>
+        </div>
+
+        <div className="ord-stat-card">
+          <div>
+            <p className="ord-stat-label">Shipped</p>
+            <p className="ord-stat-value">{stats.shipped}</p>
+          </div>
+          <div className="ord-stat-icon sky">
+            <LocalShippingOutlinedIcon style={{ fontSize: 22 }} />
+          </div>
+        </div>
+
+        <div className="ord-stat-card">
+          <div>
+            <p className="ord-stat-label">Delivered</p>
+            <p className="ord-stat-value">{stats.delivered}</p>
+          </div>
+          <div className="ord-stat-icon emerald">
+            <TaskAltRoundedIcon style={{ fontSize: 22 }} />
           </div>
         </div>
       </div>
-    </div> : ''
+
+      {/* Main Orders Card */}
+      <div className="ord-card">
+        <div className="ord-toolbar">
+          <div className="ord-toolbar-left">
+            <div className="ord-search-box">
+              <span className="ord-search-icon">
+                <SearchRoundedIcon style={{ fontSize: 18 }} />
+              </span>
+              <input
+                type="text"
+                className="ord-search-input"
+                placeholder="Search order ID, customer, mobile..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
+
+            <div className="ord-filter-pills" role="group" aria-label="Filter by status">
+              {["All", "Pending", "Shipped", "Delivered"].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className={`ord-filter-pill ${
+                    statusFilter === status ? "active" : ""
+                  }`}
+                  onClick={() => {
+                    setStatusFilter(status);
+                    setPage(1);
+                  }}
+                >
+                  {status}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="ord-btn-outline"
+            onClick={handleExportCsv}
+            disabled={filteredOrders.length === 0}
+          >
+            <FileDownloadOutlinedIcon style={{ fontSize: 18 }} />
+            Export CSV
+          </button>
+        </div>
+
+        {isLoading ? (
+          <div className="ord-loading">
+            <Loadercomp size={55} />
+            <span>Loading orders...</span>
+          </div>
+        ) : paginatedOrders.length === 0 ? (
+          <div className="ord-empty">
+            <ShoppingBagOutlinedIcon style={{ fontSize: 36, opacity: 0.4 }} />
+            <span>No orders match your current search or filter.</span>
+          </div>
+        ) : (
+          <div className="ord-table-wrap">
+            <table className="ord-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Payment</th>
+                  <th>Order Date</th>
+                  <th>Status</th>
+                  <th className="right">Total</th>
+                  <th className="right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedOrders.map((row, idx) => {
+                  const palette =
+                    AVATAR_PALETTES[idx % AVATAR_PALETTES.length];
+                  const variant = getStatusVariant(row.order_status);
+                  const isDelivered = row.order_status === "Delivered";
+                  return (
+                    <tr key={row._id || idx}>
+                      <td>
+                        <span className="ord-id-pill">
+                          {row.orderid || "—"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="ord-user-cell">
+                          <div
+                            className="ord-avatar"
+                            style={{
+                              background: palette.bg,
+                              color: palette.color,
+                            }}
+                          >
+                            {getInitials(row.fullname)}
+                          </div>
+                          <div>
+                            <div className="ord-name">{row.fullname}</div>
+                            <div className="ord-phone">{row.contact}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span className="ord-method-pill">
+                          {row.payment_method || "—"}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="ord-date">{row.formattedDate}</span>
+                      </td>
+                      <td>
+                        <span className={`ord-status ${variant}`}>
+                          <span className="ord-status-dot" />
+                          {row.order_status || "Unknown"}
+                        </span>
+                      </td>
+                      <td className="right">
+                        <span className="ord-amount">
+                          {formatCurrency(row.grand_total_amount)}
+                        </span>
+                      </td>
+                      <td className="right">
+                        <NavLink
+                          to={`/editorder/${row._id}`}
+                          className="ord-action-link"
+                        >
+                          {isDelivered ? (
+                            <>
+                              <ReceiptLongOutlinedIcon style={{ fontSize: 15 }} />
+                              Invoice
+                            </>
+                          ) : (
+                            <>
+                              <EditOutlinedIcon style={{ fontSize: 15 }} />
+                              Manage
+                            </>
+                          )}
+                        </NavLink>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {!isLoading && filteredOrders.length > 0 && (
+          <div className="ord-pagination">
+            <span>
+              Showing {(safePage - 1) * PAGE_SIZE + 1}–
+              {Math.min(safePage * PAGE_SIZE, filteredOrders.length)} of{" "}
+              {filteredOrders.length} orders
+            </span>
+            <div className="ord-page-btns">
+              <button
+                type="button"
+                className="ord-page-btn"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </button>
+              <span style={{ fontWeight: 600 }}>
+                {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                className="ord-page-btn"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 };
 

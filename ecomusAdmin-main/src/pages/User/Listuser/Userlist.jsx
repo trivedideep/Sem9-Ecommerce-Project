@@ -1,67 +1,46 @@
 import React, { useEffect, useState } from "react";
-import { NavLink, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import Table from "./Table";
+import "../User.css";
+
 const Userlist = () => {
-  const [idno, setidno] = useState(0);
+  const [alertCode, setAlertCode] = useState(0);
   const { id } = useParams();
 
-  // show response status start here
   useEffect(() => {
-    setidno(id);
-    function showAlert() {
-      setTimeout(function () {
-        setidno(0);
-      }, 5000);
-    }
-    showAlert();
-  }, []);
-  // show response status end here
+    setAlertCode(Number(id) || 0);
+    const timer = setTimeout(() => {
+      setAlertCode(0);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [id]);
 
   return (
-    <div className="minheight" style={{ width: "100%", minHeight: "100vh" }}>
-      <div className="dashboardcontent px-2">
-        <div className="container-fuild px-2 ">
-          <div className="row bg-white py-3 rounded-top">
-            {idno == 1 ? (
-              <div className="col-11 alert alert-success mt-3" role="alert">
-                <h5 style={{ padding: "0px", margin: "0px" }}>
-                  Successfully Added
-                </h5>
-              </div>
-            ) : (
-              <div></div>
-            )}
-            {idno == 2 ? (
-              <div
-                className="col-11 alert alert-success mt-3 ml-2"
-                role="alert"
-              >
-                <h5 style={{ padding: "0px", margin: "0px" }}>
-                  Successfully Updated
-                </h5>
-              </div>
-            ) : (
-              <div></div>
-            )}
-            <div className="col-lg-3 d-flex justify-content-between">
-              <p className="m-0 customfont">User List</p>
-              <div className="addnew d-lg-none d-block mb-2">
-                <button className="btn text-white customcolor2">
-                  <NavLink
-                    to="/addremittance"
-                    style={{ textDecoration: "none", color: "white" }}
-                  >
-                    {" "}
-                    + Add New
-                  </NavLink>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <Table />
+    <div className="usr-page">
+      <div className="usr-header">
+        <div className="usr-title-group">
+          <h1>Users</h1>
+          <p className="usr-subtitle">
+            Manage registered customers, admin roles, and account statuses.
+          </p>
         </div>
       </div>
+
+      {alertCode === 1 && (
+        <div className="usr-alert" role="alert">
+          <CheckCircleOutlineRoundedIcon style={{ fontSize: 19 }} />
+          User added successfully.
+        </div>
+      )}
+      {alertCode === 2 && (
+        <div className="usr-alert" role="alert">
+          <CheckCircleOutlineRoundedIcon style={{ fontSize: 19 }} />
+          User updated successfully.
+        </div>
+      )}
+
+      <Table />
     </div>
   );
 };

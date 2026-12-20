@@ -1,280 +1,316 @@
-import React, { useEffect, useState } from 'react';
-// import img from "../../../assets/loginlogo.png";
+import React, { useEffect, useState } from "react";
+import { NavLink, useParams } from "react-router-dom";
+import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
+import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import img from "../../../assets/Ecomus.svg";
-import { useParams } from 'react-router-dom';
-import { useGetSingleOrderQuery, usePostOrderStatusMutation } from '../../../store/api/orderapi';
+import Loadercomp from "../../../components/Loadercomp";
+import {
+  useGetSingleOrderQuery,
+  usePostOrderStatusMutation,
+} from "../../../store/api/orderapi";
 import { useGetWebinfoQuery } from "../../../store/api/webinfoapi";
-const Editorder = () => {
-  const { id } = useParams()
-  const [status, setstatus] = useState('')
-  const [success, setsuccess] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
-  const { data: websiteinfo, isLoading: websiteinfoloading } = useGetWebinfoQuery();
-  const { data: orderdetail, isLoading: orderloading, refetch } = useGetSingleOrderQuery(id);
-  const [postorderstatus] = usePostOrderStatusMutation();
+import "../Order.css";
 
-  const changestatus = async (value, id) => {
-    if (!value) {
-      setErrorMessage('Please select an order status before saving.');
-      return;
-    }
-
-    if (orderdetail?.data?.order_status === 'Delivered') {
-      setErrorMessage('Delivered orders cannot be updated.');
-      return;
-    }
-
-    if (orderdetail?.data?.order_status === value) {
-      setErrorMessage('Order status is already set to this value.');
-      return;
-    }
-
-    const data = { order_status: value };
-    const response = await postorderstatus({ data, id });
-    const statusText = response?.data?.status?.toLowerCase?.() || '';
-    if (!response.error && statusText.includes('success')) {
-      setsuccess("Order Status Updated Successfully");
-      setErrorMessage('');
-      setstatus(value);
-      refetch();
-    } else {
-      setErrorMessage('Failed to update order status. Please try again.');
-    }
-    setTimeout(() => {
-      setsuccess("");
-    }, 4000);
+const getStatusVariant = (status = "") => {
+  const s = String(status).toLowerCase();
+  if (s.includes("deliver") || s.includes("complete")) return "success";
+  if (s.includes("pending") || s.includes("confirm")) return "warning";
+  if (s.includes("ship") || s.includes("process") || s.includes("dispatch")) {
+    return "info";
   }
-  const handlePrint = () => {
-    window.print();
-  };
+  if (s.includes("cancel") || s.includes("fail") || s.includes("reject")) {
+    return "danger";
+  }
+  return "neutral";
+};
+
+const formatCurrency = (val) =>
+  `₹${Number(val || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+const Editorder = () => {
+  const { id } = useParams();
+  const [status, setStatus] = useState("");
+  const [success, setSuccess] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const { data: websiteinfo, isLoading: websiteLoading } = useGetWebinfoQuery();
+  const {
+    data: orderdetail,
+    isLoading: orderLoading,
+    refetch,
+  } = useGetSingleOrderQuery(id);
+  const [postOrderStatus, { isLoading: isSaving }] =
+    usePostOrderStatusMutation();
 
   useEffect(() => {
     if (orderdetail?.data?.order_status) {
-      setstatus(orderdetail.data.order_status);
+      setStatus(orderdetail.data.order_status);
     }
   }, [orderdetail]);
 
-  const isDelivered = orderdetail?.data?.order_status === 'Delivered';
-  const taxAmount = Number(orderdetail?.data?.tax_amount || 0);
-  const rawTaxPercent = orderdetail?.data?.tax_percentage ?? orderdetail?.data?.tax_rate;
+  const handleSaveStatus = async () => {
+    if (!status) {
+      setErrorMessage("Please select an order status before saving.");
+      return;
+    }
+    if (orderdetail?.data?.order_status === "Delivered") {
+      setErrorMessage("Delivered orders cannot be updated.");
+      return;
+    }
+    if (orderdetail?.data?.order_status === status) {
+      setErrorMessage("Order status is already set to this value.");
+      return;
+    }
+
+    const response = await postOrderStatus({
+      data: { order_status: status },
+      id,
+    });
+    const statusText = response?.data?.status?.toLowerCase?.() || "";
+    if (!response.error && statusText.includes("success")) {
+      setSuccess("Order status updated successfully.");
+      setErrorMessage("");
+      refetch();
+      setTimeout(() => setSuccess(""), 4000);
+    } else {
+      setErrorMessage("Failed to update order status. Please try again.");
+    }
+  };
+
+  if (orderLoading || websiteLoading || !orderdetail?.data) {
+    return (
+      <div className="ord-page">
+        <div className="ord-card">
+          <div className="ord-loading">
+            <Loadercomp size={55} />
+            <span>Loading order invoice...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const order = orderdetail.data;
+  const site = websiteinfo?.data?.[0] || {};
+  const items = Array.isArray(orderdetail.existingCartItem)
+    ? orderdetail.existingCartItem
+    : [];
+  const isDelivered = order.order_status === "Delivered";
+  const taxAmount = Number(order.tax_amount || 0);
+  const rawTaxPercent = order.tax_percentage ?? order.tax_rate;
   const taxDisplayPercent = taxAmount > 0 ? Number(rawTaxPercent) || 18 : null;
+  const subTotal = Number(order.sub_total_amount || 0);
+  const shippingCharges = Number(order.shipping_charges || 0);
+  const grandTotal = subTotal + shippingCharges + (taxAmount > 0 ? taxAmount : 0);
+
+  const orderDateFormatted = order.order_date
+    ? new Date(order.order_date.split("Time")[0]).toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "—";
 
   return (
-    orderloading === true || websiteinfoloading === true ? <></> : <div style={{ padding: '10px 5px' }}>
-      <div className="wrapper">
-        <section className="invoice">
-          <div className="row">
-            <div className="col-xs-12">
-              <div className="container-fluid">
-                <table width="99%" border="0" align="center" cellpadding="0" cellspacing="0" style={{ fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', border: '1px solid black' }}>
-                  <tbody>
-                    <tr>
-                      <td style={{ borderBottom: '1px solid black', height: '24px', fontSize: '14px' }} align="center"><strong>TAX INVOICE</strong></td>
-                    </tr>
-                    <tr>
-                      <td width="50%" valign="top" style={{ borderBottom: '1px solid black', padding: '8px', lineHeight: '20px' }}>
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                          <tbody>
-                            <tr>
-                              <td width="49%"><strong>Company Name :</strong>{websiteinfo?.data?.[0]?.website_name || ''}<br />
-                                <strong>Address:</strong> Rz-453T-block Dharampura New Delhi - 110043<br />
-                                <strong>Phone no.: </strong>+91{websiteinfo?.data?.[0]?.mobile_no || ''}<br />
-                                {/* <strong>Mobile no.: </strong>Company Mobile<br /> */}
-                                <strong>Email: </strong>{websiteinfo?.data?.[0]?.email || ''}<br />
-                                <strong>GSTIN:</strong> 393idkei39ei39993
-                              </td>
-                              <td width="51%" align="right"><img src={img} alt="Company Logo" style={{ width: '150px' }} /></td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                          <tbody>
-                            <tr>
-                              <td width="50%" height="24" style={{ borderBottom: '1px solid black', borderRight: '1px solid black', padding: '8px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }}><strong>SHIPPING ADDRESS</strong></td>
-                              <td width="50%" align="right" style={{ borderBottom: '1px solid black', padding: '8px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }}><strong>Invoice No.: {orderdetail.data.orderid}</strong></td>
-                            </tr>
-                            <tr>
-                              <td width="50%" valign="top" style={{ borderBottom: '1px solid black', borderRight: '1px solid black', padding: '8px', lineHeight: '20px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }}>
-                                <p>
-                                  <strong>Name:</strong> {orderdetail.data.shipping_first_name}&nbsp;{orderdetail.data.shipping_last_name}<br />
-                                  <strong>Address:</strong> {orderdetail.data.shipping_address1},{orderdetail.data.shipping_address2},{orderdetail.data.shipping_city},{orderdetail.data.shipping_state},{orderdetail.data.shipping_country}-{orderdetail.data.shipping_pincode}<br />
-                                  <strong>Phone no.: </strong>{orderdetail.data.shipping_mobile}<br />
-                                  <strong>Email: </strong>{orderdetail.data.shipping_email}
-                                </p>
-                              </td>
-                              <td width="50%" align="right" valign="top" style={{ borderBottom: '1px solid black', padding: '8px', lineHeight: '20px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }}>
-                                <p><strong>Date: {new Date(orderdetail.data.order_date.split('Time')[0]).toLocaleDateString('en-GB', {
-                                  hour: 'numeric',
-                                  minute: 'numeric'
-                                })}</strong></p>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr style={{ borderBottom: '1px solid black', borderRight: '1px solid black' }}>
-                      <td>
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                          <tbody>
-                            {/* ... (Other table rows) */}
-                            <tr>
-                              <td width="5%" height="24" align="center" style={{ borderBottom: '1px solid black', borderRight: '1px solid black', background: '#CCC', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }}><strong>S.NO.</strong></td>
-                              <td style={{ borderBottom: '1px solid black', borderRight: '1px solid black', background: '#CCC', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }} width="29%" align="center"><strong>PRODUCT DESCRIPTION</strong></td>
-                              <td width="12%" align="center" style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', background: '#CCC' }}><strong>HSN/ SAC</strong></td>
-                              <td style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', background: '#CCC' }} width="15%" align="center"><strong>Qty</strong></td>
-                              <td style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', background: '#CCC' }} width="15%" align="center"><strong>Price Per Product</strong></td>
-                              <td style={{ borderBottom: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', background: '#CCC' }} width="12%" align="center"><strong>Total Price</strong></td>
-                            </tr>
-                            {orderdetail.existingCartItem.map((rescart, index) => (
-                              <tr>
-                                <td width="5%" height="24" align="center" style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }}>&nbsp;{index + 1}</td>
-                                <td style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }} width="29%" align="center">&nbsp;{rescart.product_name}</td>
-                                <td style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }} width="15%" align="center">&nbsp;HSN</td>
-                                <td style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }} width="15%" align="center">&nbsp;{rescart.product_qty}</td>
-                                <td style={{ borderBottom: '1px solid black', borderRight: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }} width="12%" align="center">&nbsp;{rescart.product_id == null ? rescart.product_variant_id.selling_price : rescart.product_id.selling_price}</td>
-                                <td style={{ borderBottom: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px' }} width="12%" align="center">&nbsp;{rescart.product_id == null ? rescart.product_variant_id.selling_price * rescart.product_qty : rescart.product_id.selling_price * rescart.product_qty}</td>
-                              </tr>
-                            ))}
-                            {/* ... (Other table rows) */}
-                            <tr>
-                              <td width="5%" height="24" colSpan={3} align="center" style={{ borderBottom: '1px solid black', borderRight: '1px solid black', background: '#CCC', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '14px', fontWeight: 'bold' }}>Total</td>
-                              <td colSpan={3} style={{ borderBottom: '1px solid black', fontFamily: 'Arial, Helvetica, sans-serif', background: '#CCC', fontSize: '14px', fontWeight: 'bold' }} width="15%" align="center">{orderdetail.data.sub_total_amount}</td>
-                            </tr>
-                            {/* ... (Other table rows) */}
-                          </tbody>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                          <tbody>
-                            {/* ... (Other table rows) */}
-                            <tr>
-                              <td width="20%" valign="top" style={{ padding: '8px 6px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
-                                <strong>Sub Total :</strong> {orderdetail.data.sub_total_amount} INR
-                              </td>
-                            </tr>
-                            {taxAmount > 0 && (
-                              <tr style={{ borderTop: '1px solid black' }}>
-                                <td
-                                  width="20%"
-                                  valign="top"
-                                  style={{
-                                    padding: '8px 6px',
-                                    fontFamily: 'Arial, Helvetica, sans-serif',
-                                    fontSize: '12px',
-                                    display: 'flex',
-                                    justifyContent: 'space-between'
-                                  }}
-                                >
-                                  <strong>
-                                    GST{taxDisplayPercent ? ` (${taxDisplayPercent}%)` : ''} :
-                                  </strong>{' '}
-                                  {taxAmount.toFixed(2)} INR
-                                </td>
-                              </tr>
-                            )}
+    <div className="ord-page">
+      {/* Header */}
+      <div className="ord-header ord-no-print">
+        <div className="ord-title-group">
+          <h1>Order {order.orderid}</h1>
+          <p className="ord-subtitle">
+            View shipping details, update fulfillment status, or print invoice.
+          </p>
+        </div>
 
-                            {/* ... (Other table rows) */}
-                          </tbody>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                          <tbody>
-                            {/* ... (Other table rows) */}
-                            <tr style={{ borderTop: '1px solid black' }}>
-                              <td width="20%" valign="top" style={{ padding: '8px 6px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
-                                <strong>Shipping Charges :</strong> {orderdetail.data.shipping_charges} INR
-                              </td>
-                            </tr>
+        <NavLink to="/orderlist/0" className="ord-btn-outline">
+          <ArrowBackRoundedIcon style={{ fontSize: 17 }} />
+          Back to Orders
+        </NavLink>
+      </div>
 
-                            {/* ... (Other table rows) */}
-                          </tbody>
-                        </table>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <table width="100%" border="0" cellspacing="0" cellpadding="0">
-                          <tbody>
-                            {/* ... (Other table rows) */}
-                            <tr style={{ borderTop: '1px solid black' }}>
-                              <td width="20%" valign="top" style={{ padding: '8px 6px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
-                                <strong>Grand Total :</strong> {
-                                  (
-                                    Number(orderdetail.data.sub_total_amount || 0) +
-                                    Number(orderdetail.data.shipping_charges || 0) +
-                                    (taxAmount > 0 ? taxAmount : 0)
-                                  ).toFixed(2)
-                                } INR
-                              </td>
-                            </tr>
+      {/* Action Bar */}
+      <div className="ord-detail-bar ord-no-print">
+        <div className="ord-status-control">
+          <select
+            className="ord-select"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setErrorMessage("");
+            }}
+            disabled={isDelivered}
+          >
+            <option value="Pending">Pending</option>
+            <option value="Shipped">Shipped</option>
+            <option value="Delivered">Delivered</option>
+          </select>
 
-                            {/* ... (Other table rows) */}
-                          </tbody>
-                        </table>
-                      </td>
-                    </tr>
-                    {/* ... (Other table rows) */}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          <button
+            type="button"
+            className="ord-btn-primary"
+            onClick={handleSaveStatus}
+            disabled={isDelivered || isSaving}
+          >
+            <SaveOutlinedIcon style={{ fontSize: 17 }} />
+            {isSaving ? "Saving..." : "Update Status"}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="ord-btn-outline"
+          onClick={() => window.print()}
+        >
+          <PrintOutlinedIcon style={{ fontSize: 18 }} />
+          Print Invoice
+        </button>
+      </div>
+
+      {success && (
+        <div className="ord-alert success ord-no-print" role="alert">
+          <CheckCircleOutlineRoundedIcon style={{ fontSize: 19 }} />
+          {success}
+        </div>
+      )}
+      {errorMessage && (
+        <div className="ord-alert warning ord-no-print" role="alert">
+          <ErrorOutlineRoundedIcon style={{ fontSize: 19 }} />
+          {errorMessage}
+        </div>
+      )}
+
+      {/* Invoice Card */}
+      <div className="ord-invoice-card">
+        <div className="ord-inv-top">
+          <div>
+            <span className="ord-inv-badge">Tax Invoice</span>
+            <h2 className="ord-inv-company">
+              {site.website_name || "Ecomus Store"}
+            </h2>
+            <p className="ord-inv-meta">
+              Rz-453T-block Dharampura New Delhi - 110043
+              <br />
+              Phone: +91 {site.mobile_no || "—"} · Email: {site.email || "—"}
+              <br />
+              GSTIN: 393idkei39ei39993
+            </p>
           </div>
 
-          <div className="row removeprintbtn" style={{ padding: '10px 22px', display: 'flex', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', width: '60%', padding: '0px' }} className='hidebox1'>
-              <select
-                className="custom-select hidebox1"
-                value={status}
-                onChange={(e) => {
-                  setstatus(e.target.value);
-                  setErrorMessage('');
-                }}
-                disabled={isDelivered}
-              >
-                <option value="Pending">Pending</option>
-                <option value="Shipped">Shipped</option>
-                <option value="Delivered">Delivered</option>
-              </select>
-              <button
-                className="save-button hidebox1"
-                type='button'
-                onClick={() => { changestatus(status, orderdetail.data._id) }}
-                style={{ background: '#059fe2' }}
-                disabled={isDelivered}
-              >
-                Save
-              </button>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'end', width: '40%' }} className='hidebox1'>
-              <button onClick={handlePrint} className="removeprintbtn printbtn className='hidebox1'" style={{ background: "#059fe2" }}>
-                <span role="img" aria-label="Print Icon">🖨️</span> Print Invoice
-              </button>
-
-            </div>
-
-            <div className="col-12" style={{ display: success === "" ? "none" : "block" }}>
-              <div class="alert alert-success mt-2" role="alert">
-                {success}
-              </div>
-            </div>
-            <div className="col-12" style={{ display: errorMessage === "" ? "none" : "block" }}>
-              <div class="alert alert-warning mt-2" role="alert">
-                {errorMessage}
-              </div>
-            </div>
+          <div className="ord-inv-right">
+            <img src={img} alt="Company Logo" className="ord-inv-logo" />
+            <div className="ord-inv-no">#{order.orderid}</div>
+            <span className="ord-date">{orderDateFormatted}</span>
+            <span className={`ord-status ${getStatusVariant(order.order_status)}`}>
+              <span className="ord-status-dot" />
+              {order.order_status}
+            </span>
           </div>
-        </section>
+        </div>
+
+        <div className="ord-inv-info-grid">
+          <div className="ord-inv-box">
+            <div className="ord-inv-box-title">Shipping Address</div>
+            <p>
+              <strong>
+                {order.shipping_first_name} {order.shipping_last_name}
+              </strong>
+              <br />
+              {order.shipping_address1}
+              {order.shipping_address2 ? `, ${order.shipping_address2}` : ""}
+              <br />
+              {order.shipping_city}, {order.shipping_state},{" "}
+              {order.shipping_country} - {order.shipping_pincode}
+            </p>
+          </div>
+
+          <div className="ord-inv-box">
+            <div className="ord-inv-box-title">Contact & Payment</div>
+            <p>
+              <strong>Phone:</strong> {order.shipping_mobile || "—"}
+              <br />
+              <strong>Email:</strong> {order.shipping_email || "—"}
+              <br />
+              <strong>Payment Method:</strong>{" "}
+              <span style={{ textTransform: "uppercase" }}>
+                {order.payment_method || "—"}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        {/* Line Items Table */}
+        <div className="ord-table-wrap">
+          <table className="ord-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product Description</th>
+                <th>HSN/SAC</th>
+                <th className="right">Qty</th>
+                <th className="right">Unit Price</th>
+                <th className="right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item, idx) => {
+                const unitPrice = Number(
+                  item.product_id == null
+                    ? item.product_variant_id?.selling_price
+                    : item.product_id?.selling_price
+                );
+                const qty = Number(item.product_qty || 0);
+                return (
+                  <tr key={item._id || idx}>
+                    <td>{idx + 1}</td>
+                    <td>
+                      <span className="ord-name">{item.product_name}</span>
+                    </td>
+                    <td>
+                      <span className="ord-method-pill">HSN</span>
+                    </td>
+                    <td className="right">{qty}</td>
+                    <td className="right">{formatCurrency(unitPrice)}</td>
+                    <td className="right">
+                      <span className="ord-amount">
+                        {formatCurrency(unitPrice * qty)}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Totals Breakdown */}
+        <div className="ord-inv-totals">
+          <div className="ord-total-row">
+            <span>Sub Total</span>
+            <span>{formatCurrency(subTotal)}</span>
+          </div>
+          {taxAmount > 0 && (
+            <div className="ord-total-row">
+              <span>GST{taxDisplayPercent ? ` (${taxDisplayPercent}%)` : ""}</span>
+              <span>{formatCurrency(taxAmount)}</span>
+            </div>
+          )}
+          <div className="ord-total-row">
+            <span>Shipping Charges</span>
+            <span>{formatCurrency(shippingCharges)}</span>
+          </div>
+          <div className="ord-total-row grand">
+            <span>Grand Total</span>
+            <span>{formatCurrency(grandTotal)}</span>
+          </div>
+        </div>
       </div>
     </div>
   );
